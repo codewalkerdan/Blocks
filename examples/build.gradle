@@ -6,6 +6,7 @@ ext {
     sio2Version = "1.8.0"
     jacksonVersion = "3.3.0"
     commonsLang3Version = "3.22.0"
+    groovyVersion = "3.0.25"
 }
 
 repositories {
@@ -31,12 +32,26 @@ dependencies {
     compileOnly "org.projectlombok:lombok:${lombokVersion}"
     annotationProcessor "org.projectlombok:lombok:${lombokVersion}"
     implementation "com.simsilica:sim-math:${simMathVersion}"
-    implementation "com.simsilica:sio2:${sio2Version}"
+    implementation("com.simsilica:sio2:${sio2Version}") {
+        exclude group: 'org.codehaus.groovy', module: 'groovy-all'
+    }
     implementation "com.simsilica:lemur-proto:1.13.0"
     implementation "com.github.myworldllc:jme-fastnoise-jayfella-github:-SNAPSHOT"
+    implementation "org.codehaus.groovy:groovy:${groovyVersion}"
+    implementation "org.codehaus.groovy:groovy-jsr223:${groovyVersion}"
 
     // logging
     implementation libs.bundles.logback
+
+    // testing
+    testImplementation "org.junit.jupiter:junit-jupiter-api:${junitVersion}"
+    testImplementation "org.mockito:mockito-core:${mockitoVersion}"
+    testRuntimeOnly "org.junit.jupiter:junit-jupiter-engine:${junitVersion}"
+    testRuntimeOnly "org.junit.platform:junit-platform-launcher:${junitVersion}"
+}
+
+test {
+    useJUnitPlatform()
 }
 
 // cleanup tasks
