@@ -104,22 +104,28 @@ public class BlockRegistry {
         return Collections.unmodifiableCollection(registry.values());
     }
 
+    /**
+     * Registers a white block for each default type ({@link TypeIds}) and each available shape ({@link ShapeIds}).
+     * Blocks of the {@link TypeIds#GHOSTLY} type are transparent.
+     */
     public void registerDefaultBlocks() {
-        registerBirchBlocks();
-        registerBrickBlocks();
-        registerCobbleStoneBlocks();
-        registerDirtBlocks();
-        registerGravelBlocks();
-        registerGrassBlocks();
-        registerPalmTreeBlocks();
-        registerRockBlocks();
-        registerOakBlocks();
-        registerSandBlocks();
-        registerSnowBlocks();
-        registerSpruceBlocks();
-        registerStoneBrickBlocks();
-        registerWaterBlocks();
-        registerWindowBlocks();
+        for (String type : TypeIds.ALL) {
+            boolean transparent = TypeIds.GHOSTLY.equals(type);
+            BlockDefinition definition = new BlockDefinition(type, true, transparent, null)
+                    .addShapes(ShapeIds.ALL_CUBES)
+                    .addShapes(ShapeIds.ALL_PYRAMIDS)
+                    .addShapes(ShapeIds.ALL_WEDGES)
+                    .addShapes(ShapeIds.ALL_POLES)
+                    .addShapes(ShapeIds.ALL_ROUNDED_CUBES)
+                    .addShapes(ShapeIds.ALL_SLABS)
+                    .addShapes(ShapeIds.ALL_DOUBLE_SLABS)
+                    .addShapes(ShapeIds.ALL_PLATES)
+                    .addShapes(ShapeIds.ALL_SQUARES)
+                    .addShapes(ShapeIds.ALL_STAIRS)
+                    .addShapes(ShapeIds.ALL_CYLINDERS)
+                    .addShapes(ShapeIds.SQUARE_CUBOID_NINE_TENTHS);
+            register(BlockFactory.create(definition));
+        }
     }
 
     public void load(InputStream inputStream) {
@@ -132,294 +138,6 @@ public class BlockRegistry {
         } catch (JacksonException e) {
             log.error("Unable to read inputstream. Error: {}", e.getMessage(), e);
         }
-    }
-
-    private void registerWindowBlocks() {
-        BlockDefinition windowDef = new BlockDefinition(TypeIds.WINDOW, true, true, false)
-                .addShapes(ShapeIds.CUBE)
-                .addShapes(ShapeIds.ALL_PLATES)
-                .addShapes(ShapeIds.ALL_SQUARES);
-        register(BlockFactory.create(windowDef));
-    }
-
-    private void registerWaterBlocks() {
-        Block water = new Block(BlockIds.WATER, ShapeIds.SQUARE_CUBOID_NINE_TENTHS, TypeIds.WATER, false, true, false);
-        Block waterStill = new Block(BlockIds.WATER_STILL, ShapeIds.SQUARE_CUBOID_NINE_TENTHS, TypeIds.WATER_STILL, false, true, false);
-        register(water, waterStill);
-    }
-
-    private void registerStoneBrickBlocks() {
-        BlockDefinition stoneBrickDef = new BlockDefinition(TypeIds.STONE_BRICKS, true, false, false)
-                .addShapes(ShapeIds.CUBE)
-                .addShapes(ShapeIds.ALL_PYRAMIDS)
-                .addShapes(ShapeIds.ALL_WEDGES)
-                .addShapes(ShapeIds.ALL_POLES)
-                .addShapes(ShapeIds.ROUNDED_CUBE)
-                .addShapes(ShapeIds.ALL_SLABS)
-                .addShapes(ShapeIds.ALL_DOUBLE_SLABS)
-                .addShapes(ShapeIds.ALL_PLATES)
-                .addShapes(ShapeIds.ALL_STAIRS)
-                .addShapes(ShapeIds.ALL_CYLINDERS);
-        register(BlockFactory.create(stoneBrickDef));
-
-        BlockDefinition mossyStoneBrickDef = new BlockDefinition(TypeIds.MOSSY_STONE_BRICKS, true, false, false)
-                .addShapes(ShapeIds.CUBE)
-                .addShapes(ShapeIds.ALL_PYRAMIDS)
-                .addShapes(ShapeIds.ALL_WEDGES)
-                .addShapes(ShapeIds.ALL_POLES)
-                .addShapes(ShapeIds.ROUNDED_CUBE)
-                .addShapes(ShapeIds.ALL_SLABS)
-                .addShapes(ShapeIds.ALL_DOUBLE_SLABS)
-                .addShapes(ShapeIds.ALL_PLATES)
-                .addShapes(ShapeIds.ALL_STAIRS)
-                .addShapes(ShapeIds.ALL_CYLINDERS);
-        register(BlockFactory.create(mossyStoneBrickDef));
-    }
-
-    private void registerSpruceBlocks() {
-        BlockDefinition spruceLogDef = new BlockDefinition(TypeIds.SPRUCE_LOG, true, false, true)
-                .addShapes(ShapeIds.ALL_CUBES)
-                .addShapes(ShapeIds.ALL_PYRAMIDS)
-                .addShapes(ShapeIds.ALL_WEDGES)
-                .addShapes(ShapeIds.ALL_POLES)
-                .addShapes(ShapeIds.ALL_ROUNDED_CUBES)
-                .addShapes(ShapeIds.ALL_SLABS)
-                .addShapes(ShapeIds.ALL_DOUBLE_SLABS)
-                .addShapes(ShapeIds.ALL_PLATES)
-                .addShapes(ShapeIds.ALL_CYLINDERS);
-        register(BlockFactory.create(spruceLogDef));
-
-        BlockDefinition sprucePlankDef = new BlockDefinition(TypeIds.SPRUCE_PLANKS, true, false, false)
-                .addShapes(ShapeIds.CUBE)
-                .addShapes(ShapeIds.ALL_PYRAMIDS)
-                .addShapes(ShapeIds.ALL_WEDGES)
-                .addShapes(ShapeIds.ALL_POLES)
-                .addShapes(ShapeIds.ROUNDED_CUBE)
-                .addShapes(ShapeIds.ALL_SLABS)
-                .addShapes(ShapeIds.ALL_DOUBLE_SLABS)
-                .addShapes(ShapeIds.ALL_PLATES)
-                .addShapes(ShapeIds.ALL_STAIRS);
-        register(BlockFactory.create(sprucePlankDef));
-
-        Block spruceLeaves = new Block(BlockIds.SPRUCE_LEAVES, ShapeIds.CUBE, TypeIds.SPRUCE_LEAVES, false, true, true);
-        register(spruceLeaves);
-    }
-
-    private void registerSnowBlocks() {
-        BlockDefinition snowDef = new BlockDefinition(TypeIds.SNOW, true, false, false)
-                .addShapes(ShapeIds.CUBE)
-                .addShapes(ShapeIds.ALL_PYRAMIDS)
-                .addShapes(ShapeIds.ALL_WEDGES)
-                .addShapes(ShapeIds.ALL_POLES)
-                .addShapes(ShapeIds.ROUNDED_CUBE)
-                .addShapes(ShapeIds.ALL_SLABS)
-                .addShapes(ShapeIds.ALL_DOUBLE_SLABS)
-                .addShapes(ShapeIds.ALL_PLATES)
-                .addShapes(ShapeIds.ALL_STAIRS);
-        register(BlockFactory.create(snowDef));
-    }
-
-    private void registerSandBlocks() {
-        BlockDefinition sandDef = new BlockDefinition(TypeIds.SAND, true, false, false)
-                .addShapes(ShapeIds.CUBE)
-                .addShapes(ShapeIds.ALL_PYRAMIDS)
-                .addShapes(ShapeIds.ALL_WEDGES)
-                .addShapes(ShapeIds.ALL_POLES)
-                .addShapes(ShapeIds.ROUNDED_CUBE)
-                .addShapes(ShapeIds.ALL_SLABS)
-                .addShapes(ShapeIds.ALL_DOUBLE_SLABS)
-                .addShapes(ShapeIds.ALL_PLATES)
-                .addShapes(ShapeIds.ALL_STAIRS);
-        register(BlockFactory.create(sandDef));
-    }
-
-    private void registerOakBlocks() {
-        BlockDefinition oakLogDef = new BlockDefinition(TypeIds.OAK_LOG, true, false, true)
-                .addShapes(ShapeIds.ALL_CUBES)
-                .addShapes(ShapeIds.ALL_PYRAMIDS)
-                .addShapes(ShapeIds.ALL_WEDGES)
-                .addShapes(ShapeIds.ALL_POLES)
-                .addShapes(ShapeIds.ALL_ROUNDED_CUBES)
-                .addShapes(ShapeIds.ALL_SLABS)
-                .addShapes(ShapeIds.ALL_DOUBLE_SLABS)
-                .addShapes(ShapeIds.ALL_PLATES)
-                .addShapes(ShapeIds.ALL_CYLINDERS);
-        register(BlockFactory.create(oakLogDef));
-
-        BlockDefinition oakPlankDef = new BlockDefinition(TypeIds.OAK_PLANKS, true, false, false)
-                .addShapes(ShapeIds.CUBE)
-                .addShapes(ShapeIds.ALL_PYRAMIDS)
-                .addShapes(ShapeIds.ALL_WEDGES)
-                .addShapes(ShapeIds.ALL_POLES)
-                .addShapes(ShapeIds.ROUNDED_CUBE)
-                .addShapes(ShapeIds.ALL_SLABS)
-                .addShapes(ShapeIds.ALL_DOUBLE_SLABS)
-                .addShapes(ShapeIds.ALL_PLATES)
-                .addShapes(ShapeIds.ALL_STAIRS);
-        register(BlockFactory.create(oakPlankDef));
-
-        Block oakLeaves = new Block(BlockIds.OAK_LEAVES, ShapeIds.CUBE, TypeIds.OAK_LEAVES, false, true, true);
-        register(oakLeaves);
-    }
-
-    private void registerRockBlocks() {
-        BlockDefinition rockDef = new BlockDefinition(TypeIds.ROCK, true, false, false)
-                .addShapes(ShapeIds.CUBE)
-                .addShapes(ShapeIds.ALL_PYRAMIDS)
-                .addShapes(ShapeIds.ALL_WEDGES)
-                .addShapes(ShapeIds.ALL_POLES)
-                .addShapes(ShapeIds.ROUNDED_CUBE)
-                .addShapes(ShapeIds.ALL_SLABS)
-                .addShapes(ShapeIds.ALL_DOUBLE_SLABS)
-                .addShapes(ShapeIds.ALL_PLATES)
-                .addShapes(ShapeIds.ALL_STAIRS)
-                .addShapes(ShapeIds.ALL_CYLINDERS);
-        register(BlockFactory.create(rockDef));
-    }
-
-    private void registerPalmTreeBlocks() {
-        BlockDefinition palmTreeLogDef = new BlockDefinition(TypeIds.PALM_TREE_LOG, true, false, true)
-                .addShapes(ShapeIds.ALL_CUBES)
-                .addShapes(ShapeIds.ALL_PYRAMIDS)
-                .addShapes(ShapeIds.ALL_WEDGES)
-                .addShapes(ShapeIds.ALL_POLES)
-                .addShapes(ShapeIds.ALL_ROUNDED_CUBES)
-                .addShapes(ShapeIds.ALL_SLABS)
-                .addShapes(ShapeIds.ALL_DOUBLE_SLABS)
-                .addShapes(ShapeIds.ALL_PLATES)
-                .addShapes(ShapeIds.ALL_CYLINDERS);
-        register(BlockFactory.create(palmTreeLogDef));
-
-        BlockDefinition palmTreePlankDef = new BlockDefinition(TypeIds.PALM_TREE_PLANKS, true, false, false)
-                .addShapes(ShapeIds.CUBE)
-                .addShapes(ShapeIds.ALL_PYRAMIDS)
-                .addShapes(ShapeIds.ALL_WEDGES)
-                .addShapes(ShapeIds.ALL_POLES)
-                .addShapes(ShapeIds.ROUNDED_CUBE)
-                .addShapes(ShapeIds.ALL_SLABS)
-                .addShapes(ShapeIds.ALL_DOUBLE_SLABS)
-                .addShapes(ShapeIds.ALL_PLATES)
-                .addShapes(ShapeIds.ALL_STAIRS);
-        register(BlockFactory.create(palmTreePlankDef));
-
-        Block palmTreeLeaves = new Block(BlockIds.PALM_TREE_LEAVES, ShapeIds.CUBE, TypeIds.PALM_TREE_LEAVES, false, true, true);
-        register(palmTreeLeaves);
-    }
-
-    private void registerGrassBlocks() {
-        BlockDefinition grassDef = new BlockDefinition(TypeIds.GRASS, true, false, true)
-                .addShapes(ShapeIds.ALL_CUBES)
-                .addShapes(ShapeIds.ALL_ROUNDED_CUBES)
-                .addShapes(ShapeIds.ALL_SLABS)
-                .addShapes(ShapeIds.ALL_DOUBLE_SLABS);
-        register(BlockFactory.create(grassDef));
-
-        BlockDefinition snowedGrassDef = new BlockDefinition(TypeIds.GRASS_SNOW, true, false, true)
-                .addShapes(ShapeIds.ALL_CUBES)
-                .addShapes(ShapeIds.ALL_ROUNDED_CUBES)
-                .addShapes(ShapeIds.ALL_SLABS)
-                .addShapes(ShapeIds.ALL_DOUBLE_SLABS);
-        register(BlockFactory.create(snowedGrassDef));
-    }
-
-    private void registerGravelBlocks() {
-        BlockDefinition gravelDef = new BlockDefinition(TypeIds.GRAVEL, true, false, false)
-                .addShapes(ShapeIds.CUBE)
-                .addShapes(ShapeIds.ALL_PYRAMIDS)
-                .addShapes(ShapeIds.ALL_WEDGES)
-                .addShapes(ShapeIds.ALL_POLES)
-                .addShapes(ShapeIds.ROUNDED_CUBE)
-                .addShapes(ShapeIds.ALL_SLABS)
-                .addShapes(ShapeIds.ALL_DOUBLE_SLABS)
-                .addShapes(ShapeIds.ALL_PLATES)
-                .addShapes(ShapeIds.ALL_STAIRS);
-        register(BlockFactory.create(gravelDef));
-    }
-
-    private void registerDirtBlocks() {
-        BlockDefinition dirtDef = new BlockDefinition(TypeIds.DIRT, true, false, false)
-                .addShapes(ShapeIds.CUBE)
-                .addShapes(ShapeIds.ALL_PYRAMIDS)
-                .addShapes(ShapeIds.ALL_WEDGES)
-                .addShapes(ShapeIds.ALL_POLES)
-                .addShapes(ShapeIds.ROUNDED_CUBE)
-                .addShapes(ShapeIds.ALL_SLABS)
-                .addShapes(ShapeIds.ALL_DOUBLE_SLABS)
-                .addShapes(ShapeIds.ALL_PLATES)
-                .addShapes(ShapeIds.ALL_STAIRS);
-        register(BlockFactory.create(dirtDef));
-    }
-
-    private void registerCobbleStoneBlocks() {
-        BlockDefinition cobbleStoneDef = new BlockDefinition(TypeIds.COBBLESTONE, true, false, false)
-                .addShapes(ShapeIds.CUBE)
-                .addShapes(ShapeIds.ALL_PYRAMIDS)
-                .addShapes(ShapeIds.ALL_WEDGES)
-                .addShapes(ShapeIds.ALL_POLES)
-                .addShapes(ShapeIds.ROUNDED_CUBE)
-                .addShapes(ShapeIds.ALL_SLABS)
-                .addShapes(ShapeIds.ALL_DOUBLE_SLABS)
-                .addShapes(ShapeIds.ALL_PLATES)
-                .addShapes(ShapeIds.ALL_STAIRS)
-                .addShapes(ShapeIds.ALL_CYLINDERS);
-        register(BlockFactory.create(cobbleStoneDef));
-
-        BlockDefinition mossyCobbleStoneDef = new BlockDefinition(TypeIds.MOSSY_COBBLESTONE, true, false, false)
-                .addShapes(ShapeIds.CUBE)
-                .addShapes(ShapeIds.ALL_PYRAMIDS)
-                .addShapes(ShapeIds.ALL_WEDGES)
-                .addShapes(ShapeIds.ALL_POLES)
-                .addShapes(ShapeIds.ROUNDED_CUBE)
-                .addShapes(ShapeIds.ALL_SLABS)
-                .addShapes(ShapeIds.ALL_DOUBLE_SLABS)
-                .addShapes(ShapeIds.ALL_PLATES)
-                .addShapes(ShapeIds.ALL_STAIRS)
-                .addShapes(ShapeIds.ALL_CYLINDERS);
-        register(BlockFactory.create(mossyCobbleStoneDef));
-    }
-
-    private void registerBrickBlocks() {
-        BlockDefinition brickDef = new BlockDefinition(TypeIds.BRICKS, true, false, false)
-                .addShapes(ShapeIds.CUBE)
-                .addShapes(ShapeIds.ALL_PYRAMIDS)
-                .addShapes(ShapeIds.ALL_WEDGES)
-                .addShapes(ShapeIds.ALL_POLES)
-                .addShapes(ShapeIds.ROUNDED_CUBE)
-                .addShapes(ShapeIds.ALL_SLABS)
-                .addShapes(ShapeIds.ALL_DOUBLE_SLABS)
-                .addShapes(ShapeIds.ALL_PLATES)
-                .addShapes(ShapeIds.ALL_STAIRS)
-                .addShapes(ShapeIds.ALL_CYLINDERS);
-        register(BlockFactory.create(brickDef));
-    }
-
-    private void registerBirchBlocks() {
-        BlockDefinition birchLogDef = new BlockDefinition(TypeIds.BIRCH_LOG, true, false, true)
-                .addShapes(ShapeIds.ALL_CUBES)
-                .addShapes(ShapeIds.ALL_PYRAMIDS)
-                .addShapes(ShapeIds.ALL_WEDGES)
-                .addShapes(ShapeIds.ALL_POLES)
-                .addShapes(ShapeIds.ALL_ROUNDED_CUBES)
-                .addShapes(ShapeIds.ALL_SLABS)
-                .addShapes(ShapeIds.ALL_DOUBLE_SLABS)
-                .addShapes(ShapeIds.ALL_PLATES)
-                .addShapes(ShapeIds.ALL_CYLINDERS);
-        register(BlockFactory.create(birchLogDef));
-
-        BlockDefinition birchPlankDef = new BlockDefinition(TypeIds.BIRCH_PLANKS, true, false, false)
-                .addShapes(ShapeIds.CUBE)
-                .addShapes(ShapeIds.ALL_PYRAMIDS)
-                .addShapes(ShapeIds.ALL_WEDGES)
-                .addShapes(ShapeIds.ALL_POLES)
-                .addShapes(ShapeIds.ROUNDED_CUBE)
-                .addShapes(ShapeIds.ALL_SLABS)
-                .addShapes(ShapeIds.ALL_DOUBLE_SLABS)
-                .addShapes(ShapeIds.ALL_PLATES)
-                .addShapes(ShapeIds.ALL_STAIRS);
-        register(BlockFactory.create(birchPlankDef));
-
-        Block birchLeaves = new Block(BlockIds.BIRCH_LEAVES, ShapeIds.CUBE, TypeIds.BIRCH_LEAVES, false, true, true);
-        register(birchLeaves);
     }
 
 }

@@ -1,16 +1,9 @@
 plugins {
     id 'java'
-}
-
-ext {
-    sio2Version = "1.8.0"
-    jacksonVersion = "3.3.0"
-    commonsLang3Version = "3.22.0"
-    groovyVersion = "3.0.25"
+    id 'application'
 }
 
 repositories {
-    maven { url 'https://jitpack.io' }
     mavenCentral()
 }
 
@@ -21,37 +14,18 @@ dependencies {
     // JME
     implementation "org.jmonkeyengine:jme3-core:${jmeVersion}"
     implementation "org.jmonkeyengine:jme3-desktop:${jmeVersion}"
-    implementation "org.jmonkeyengine:jme3-lwjgl:${jmeVersion}"
+    implementation "org.jmonkeyengine:jme3-lwjgl3:${jmeVersion}"
     implementation "org.jmonkeyengine:jme3-effects:${jmeVersion}"
-    implementation "org.jmonkeyengine:jme3-testdata:${jmeVersion}"
-
-    // physics
-    implementation "com.github.stephengold:Minie:${minieVersion}"
 
     // utilities
-    compileOnly "org.projectlombok:lombok:${lombokVersion}"
-    annotationProcessor "org.projectlombok:lombok:${lombokVersion}"
     implementation "com.simsilica:sim-math:${simMathVersion}"
-    implementation("com.simsilica:sio2:${sio2Version}") {
-        exclude group: 'org.codehaus.groovy', module: 'groovy-all'
-    }
-    implementation "com.simsilica:lemur-proto:1.13.0"
-    implementation "com.github.myworldllc:jme-fastnoise-jayfella-github:-SNAPSHOT"
-    implementation "org.codehaus.groovy:groovy:${groovyVersion}"
-    implementation "org.codehaus.groovy:groovy-jsr223:${groovyVersion}"
 
     // logging
     implementation libs.bundles.logback
-
-    // testing
-    testImplementation "org.junit.jupiter:junit-jupiter-api:${junitVersion}"
-    testImplementation "org.mockito:mockito-core:${mockitoVersion}"
-    testRuntimeOnly "org.junit.jupiter:junit-jupiter-engine:${junitVersion}"
-    testRuntimeOnly "org.junit.platform:junit-platform-launcher:${junitVersion}"
 }
 
-test {
-    useJUnitPlatform()
+application {
+    mainClass = 'com.rvandoosselaer.blocks.examples.PixelObjects'
 }
 
 // cleanup tasks

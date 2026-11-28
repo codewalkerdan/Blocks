@@ -24,7 +24,6 @@ public class BlocksConfig {
     private Vec3i chunkSize;
     private float blockScale;
     private Vec3i grid;
-    private Vec3i physicsGrid;
     private ShapeRegistry shapeRegistry;
     private BlockRegistry blockRegistry;
     private TypeRegistry typeRegistry;
@@ -46,10 +45,9 @@ public class BlocksConfig {
         instance.setChunkSize(new Vec3i(32, 32, 32));
         instance.setBlockScale(1f);
         instance.setGrid(new Vec3i(9, 5, 9));
-        instance.setPhysicsGrid(new Vec3i(5, 3, 5));
         instance.setShapeRegistry(new ShapeRegistry(registerDefaults));
         instance.setBlockRegistry(new BlockRegistry(registerDefaults));
-        instance.setTypeRegistry(new TypeRegistry(assetManager, null, registerDefaults));
+        instance.setTypeRegistry(new TypeRegistry(assetManager, registerDefaults));
         instance.setChunkMeshGenerator(new FacesMeshGenerator());
     }
 
@@ -74,20 +72,15 @@ public class BlocksConfig {
         this.grid = grid;
     }
 
-    public void setPhysicsGrid(@NonNull Vec3i physicsGrid) {
-        assertGrid(physicsGrid);
-        this.physicsGrid = physicsGrid;
-    }
-
     private static void assertChunkSize(@NonNull Vec3i chunkSize) {
         if (chunkSize.x <= 0 || chunkSize.y <= 0 || chunkSize.z <= 0) {
             throw new IllegalArgumentException("Invalid chunk size specified: " + chunkSize + ".");
         }
     }
 
-    private static void assertGrid(@NonNull Vec3i physicsGrid) {
-        assertGridHasUnevenValues(physicsGrid);
-        assertGridHasPositiveValues(physicsGrid);
+    private static void assertGrid(@NonNull Vec3i grid) {
+        assertGridHasUnevenValues(grid);
+        assertGridHasPositiveValues(grid);
     }
 
     private static void assertGridHasUnevenValues(@NonNull Vec3i grid) {

@@ -36,6 +36,7 @@ import java.util.stream.Collectors;
 public class FileRepository implements ChunkRepository {
 
     public static final String EXTENSION = ".block";
+    private static final char COLOR_SEPARATOR = '#';
 
     /**
      * The path to save chunks to and load chunks from.
@@ -190,7 +191,7 @@ public class FileRepository implements ChunkRepository {
 
         BlockRegistry blockRegistry = BlocksConfig.getInstance().getBlockRegistry();
         Block[] blocks = chunkProto.getBlocksList().stream()
-                .map(blockRegistry::get)
+                .map(value -> decodeBlock(value, blockRegistry))
                 .toArray(Block[]::new);
 
         Chunk chunk = Chunk.createAt(location);
@@ -213,9 +214,32 @@ public class FileRepository implements ChunkRepository {
                 .addSize(size.y)
                 .addSize(size.z)
                 .addAllBlocks(Arrays.stream(chunk.getBlocks())
-                        .map(block -> block != null ? block.getName() : BlockIds.EMPTY)
+                        .map(FileRepository::encodeBlock)
                         .collect(Collectors.toList()))
                 .build();
+    }
+
+    /**
+     * Encodes a block as a string. White blocks are stored by their name, colored blocks are stored as
+     * {@code name#RRGGBBAA}.
+     */
+    static String encodeBlock(Block block) {
+        if (block == null) {
+            return BlockIds.EMPTY;
+        }
+        return block.hasDefaultColor() ? block.getName() : block.getName() + COLOR_SEPARATOR + ColorUtils.toHex(block.getColor()).substring(1);
+    }
+
+    static Block decodeBlock(String value, BlockRegistry blockRegistry) {
+        if (value == null || BlockIds.EMPTY.equals(value)) {
+            return null;
+        }
+        int separator = value.indexOf(COLOR_SEPARATOR);
+        if (separator < 0) {
+            return blockRegistry.get(value);
+        }
+        Block block = blockRegistry.get(value.substring(0, separator));
+        return block != null ? block.withColor(ColorUtils.fromHex(value.substring(separator + 1))) : null;
     }
 
     private static Vec3i getVector(@NonNull List<Integer> integers) {

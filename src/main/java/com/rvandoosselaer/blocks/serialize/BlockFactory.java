@@ -1,11 +1,13 @@
 package com.rvandoosselaer.blocks.serialize;
 
+import com.jme3.math.ColorRGBA;
 import tools.jackson.core.JacksonException;
 import tools.jackson.databind.MapperFeature;
 import tools.jackson.databind.ObjectMapper;
 import tools.jackson.dataformat.yaml.YAMLMapper;
 import com.rvandoosselaer.blocks.Block;
 import com.rvandoosselaer.blocks.BlockIds;
+import com.rvandoosselaer.blocks.ColorUtils;
 import lombok.NonNull;
 import lombok.extern.slf4j.Slf4j;
 
@@ -28,6 +30,7 @@ public class BlockFactory {
 
     public static Collection<Block> create(@NonNull BlockDefinition blockDefinition) {
         Collection<Block> blocks = new HashSet<>();
+        ColorRGBA color = blockDefinition.getColor() != null ? ColorUtils.fromHex(blockDefinition.getColor()) : Block.DEFAULT_COLOR;
         for (String shape : blockDefinition.getShapes()) {
             Block block = Block.builder()
                     .name(BlockIds.getName(blockDefinition.getType(), shape))
@@ -35,7 +38,7 @@ public class BlockFactory {
                     .shape(shape)
                     .solid(blockDefinition.isSolid())
                     .transparent(blockDefinition.isTransparent())
-                    .usingMultipleImages(blockDefinition.isMultiTexture())
+                    .color(color)
                     .build();
             blocks.add(block);
         }

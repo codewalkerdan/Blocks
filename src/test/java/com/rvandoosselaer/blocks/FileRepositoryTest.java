@@ -33,7 +33,7 @@ public class FileRepositoryTest {
 
         Chunk chunk = Chunk.createAt(new Vec3i(0, 0, 0));
         Block[] blocks = new Block[blockArrayLenght];
-        IntStream.range(0, blockArrayLenght).forEach(i -> blocks[i] = config.getBlockRegistry().get("grass"));
+        IntStream.range(0, blockArrayLenght).forEach(i -> blocks[i] = config.getBlockRegistry().get("default"));
         chunk.setBlocks(blocks);
         chunk.update();
 
@@ -76,7 +76,7 @@ public class FileRepositoryTest {
         Chunk chunk = Chunk.createAt(new Vec3i(0, 0, 0));
         chunk.setBlocks(new Block[blockArrayLength]);
         int random = FastMath.nextRandomInt(0, blockArrayLength - 1);
-        chunk.getBlocks()[random] = config.getBlockRegistry().get("grass");
+        chunk.getBlocks()[random] = config.getBlockRegistry().get("default");
         chunk.update();
 
         FileRepository repository = new FileRepository(Paths.get(System.getProperty("user.home"), ".blocks", "repository-c"));

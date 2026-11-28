@@ -22,7 +22,6 @@ ext {
     caffeineVersion = "3.3.1"
     protobufVersion = "4.36.2"
     guavaVersion = "33.8.0-jre"
-    minieVersion = "9.0.3"
     jacksonVersion = "3.3.0"
 }
 
@@ -34,9 +33,6 @@ dependencies {
     // JME
     implementation "org.jmonkeyengine:jme3-core:${jmeVersion}"
     implementation "org.jmonkeyengine:jme3-effects:${jmeVersion}"
-
-    // physics
-    implementation "com.github.stephengold:Minie:${minieVersion}"
 
     // utilities
     compileOnly "org.projectlombok:lombok:${lombokVersion}"

@@ -54,17 +54,4 @@ public class BlocksConfigTest {
         assertThrows(NullPointerException.class, () -> BlocksConfig.getInstance().setGrid(null));
     }
 
-    @Test
-    public void testValidPhysicsGridSize() {
-        BlocksConfig.getInstance().setPhysicsGrid(new Vec3i(7, 7, 7));
-        assertEquals(new Vec3i(7, 7, 7), BlocksConfig.getInstance().getPhysicsGrid());
-    }
-
-    @Test
-    public void testInValidPhysicsGridSize() {
-        assertThrows(IllegalArgumentException.class, () -> BlocksConfig.getInstance().setPhysicsGrid(new Vec3i(4, 4, 4)));
-        assertThrows(IllegalArgumentException.class, () -> BlocksConfig.getInstance().setPhysicsGrid(new Vec3i(-5, -5, -5)));
-        assertThrows(NullPointerException.class, () -> BlocksConfig.getInstance().setPhysicsGrid(null));
-    }
-
 }

@@ -1,24 +1,19 @@
 package com.rvandoosselaer.blocks.shapes;
 
+import com.jme3.math.ColorRGBA;
 import com.jme3.math.FastMath;
-import com.jme3.math.Matrix4f;
 import com.jme3.math.Quaternion;
-import com.jme3.math.Vector2f;
 import com.jme3.math.Vector3f;
-import com.jme3.math.Vector4f;
 import com.rvandoosselaer.blocks.Block;
 import com.rvandoosselaer.blocks.BlocksConfig;
 import com.rvandoosselaer.blocks.Chunk;
 import com.rvandoosselaer.blocks.ChunkMesh;
 import com.rvandoosselaer.blocks.Direction;
 import com.rvandoosselaer.blocks.Shape;
-import com.rvandoosselaer.blocks.TextureCoordinates;
-import com.rvandoosselaer.blocks.TypeRegistry;
 import com.simsilica.mathd.Vec3i;
 import lombok.Getter;
 import lombok.ToString;
 
-import java.util.function.Function;
 
 /**
  * A shape implementation for a pole. The default direction of a pole is UP. A direction of NORTH/EAST/SOUTH/WEST will
@@ -48,25 +43,23 @@ public class Pole implements Shape {
         // get the block scale, we multiply it with the vertex positions
         float blockScale = BlocksConfig.getInstance().getBlockScale();
         Block block = chunk.getBlock(location.x, location.y, location.z);
-        String typeName = block.getType();
-        TypeRegistry typeRegistry = BlocksConfig.getInstance().getTypeRegistry();
-        Function<Direction, TextureCoordinates> textureCoordinatesFunction = typeRegistry.get(typeName).getTextureCoordinatesFunction();
+        ColorRGBA color = block.getColor();
         // get the rotation of the shape based on the direction
         Quaternion rotation = Shape.getRotationFromDirection(direction);
 
         if (chunk.isFaceVisible(location, Shape.getFaceDirection(Direction.UP, direction))) {
-            createUp(location, rotation, chunkMesh, blockScale, textureCoordinatesFunction, widthExtend);
+            createUp(location, rotation, chunkMesh, blockScale, color, widthExtend);
         }
         if (chunk.isFaceVisible(location, Shape.getFaceDirection(Direction.DOWN, direction))) {
-            createDown(location, rotation, chunkMesh, blockScale, textureCoordinatesFunction, widthExtend);
+            createDown(location, rotation, chunkMesh, blockScale, color, widthExtend);
         }
-        createWest(location, rotation, chunkMesh, blockScale, textureCoordinatesFunction, widthExtend);
-        createEast(location, rotation, chunkMesh, blockScale, textureCoordinatesFunction, widthExtend);
-        createSouth(location, rotation, chunkMesh, blockScale, textureCoordinatesFunction, widthExtend);
-        createNorth(location, rotation, chunkMesh, blockScale, textureCoordinatesFunction, widthExtend);
+        createWest(location, rotation, chunkMesh, blockScale, color, widthExtend);
+        createEast(location, rotation, chunkMesh, blockScale, color, widthExtend);
+        createSouth(location, rotation, chunkMesh, blockScale, color, widthExtend);
+        createNorth(location, rotation, chunkMesh, blockScale, color, widthExtend);
     }
 
-    private static void createNorth(Vec3i location, Quaternion rotation, ChunkMesh chunkMesh, float blockScale, Function<Direction, TextureCoordinates> textureCoordinatesFunction, float thicknessExtend) {
+    private static void createNorth(Vec3i location, Quaternion rotation, ChunkMesh chunkMesh, float blockScale, ColorRGBA color, float thicknessExtend) {
         // calculate index offset, we use this to connect the triangles
         int offset = chunkMesh.getPositions().size();
         // vertices
@@ -83,23 +76,19 @@ public class Pole implements Shape {
         chunkMesh.getIndices().add(offset + 2);
 
         if (!chunkMesh.isCollisionMesh()) {
-            // normals and tangents
+            // normals
             for (int i = 0; i < 4; i++) {
                 chunkMesh.getNormals().add(rotation.mult(new Vector3f(0.0f, 0.0f, -1.0f)));
-                Matrix4f rotationMatrix = rotation.toRotationMatrix(new Matrix4f());
-                chunkMesh.getTangents().add(rotationMatrix.mult(new Vector4f(-1.0f, 0.0f, 0.0f, 1.0f)));
             }
-            // uvs
-            TextureCoordinates textureCoordinates = textureCoordinatesFunction.apply(Direction.NORTH);
-            float middleX = ((textureCoordinates.getMax().x - textureCoordinates.getMin().x) / 2) + textureCoordinates.getMin().x;
-            chunkMesh.getUvs().add(new Vector2f(middleX + thicknessExtend, textureCoordinates.getMin().y));
-            chunkMesh.getUvs().add(new Vector2f(middleX + thicknessExtend, textureCoordinates.getMax().y));
-            chunkMesh.getUvs().add(new Vector2f(middleX - thicknessExtend, textureCoordinates.getMin().y));
-            chunkMesh.getUvs().add(new Vector2f(middleX - thicknessExtend, textureCoordinates.getMax().y));
+            // vertex colors
+            chunkMesh.getColors().add(color);
+            chunkMesh.getColors().add(color);
+            chunkMesh.getColors().add(color);
+            chunkMesh.getColors().add(color);
         }
     }
 
-    private static void createSouth(Vec3i location, Quaternion rotation, ChunkMesh chunkMesh, float blockScale, Function<Direction, TextureCoordinates> textureCoordinatesFunction, float thicknessExtend) {
+    private static void createSouth(Vec3i location, Quaternion rotation, ChunkMesh chunkMesh, float blockScale, ColorRGBA color, float thicknessExtend) {
         // calculate index offset, we use this to connect the triangles
         int offset = chunkMesh.getPositions().size();
         // vertices
@@ -116,23 +105,19 @@ public class Pole implements Shape {
         chunkMesh.getIndices().add(offset + 2);
 
         if (!chunkMesh.isCollisionMesh()) {
-            // normals and tangents
+            // normals
             for (int i = 0; i < 4; i++) {
                 chunkMesh.getNormals().add(rotation.mult(new Vector3f(0.0f, 0.0f, 1.0f)));
-                Matrix4f rotationMatrix = rotation.toRotationMatrix(new Matrix4f());
-                chunkMesh.getTangents().add(rotationMatrix.mult(new Vector4f(1.0f, 0.0f, 0.0f, 1.0f)));
             }
-            // uvs
-            TextureCoordinates textureCoordinates = textureCoordinatesFunction.apply(Direction.SOUTH);
-            float middleX = ((textureCoordinates.getMax().x - textureCoordinates.getMin().x) / 2) + textureCoordinates.getMin().x;
-            chunkMesh.getUvs().add(new Vector2f(middleX + thicknessExtend, textureCoordinates.getMin().y));
-            chunkMesh.getUvs().add(new Vector2f(middleX + thicknessExtend, textureCoordinates.getMax().y));
-            chunkMesh.getUvs().add(new Vector2f(middleX - thicknessExtend, textureCoordinates.getMin().y));
-            chunkMesh.getUvs().add(new Vector2f(middleX - thicknessExtend, textureCoordinates.getMax().y));
+            // vertex colors
+            chunkMesh.getColors().add(color);
+            chunkMesh.getColors().add(color);
+            chunkMesh.getColors().add(color);
+            chunkMesh.getColors().add(color);
         }
     }
 
-    private static void createEast(Vec3i location, Quaternion rotation, ChunkMesh chunkMesh, float blockScale, Function<Direction, TextureCoordinates> textureCoordinatesFunction, float thicknessExtend) {
+    private static void createEast(Vec3i location, Quaternion rotation, ChunkMesh chunkMesh, float blockScale, ColorRGBA color, float thicknessExtend) {
         // calculate index offset, we use this to connect the triangles
         int offset = chunkMesh.getPositions().size();
         // vertices
@@ -149,23 +134,19 @@ public class Pole implements Shape {
         chunkMesh.getIndices().add(offset + 2);
 
         if (!chunkMesh.isCollisionMesh()) {
-            // normals and tangents
+            // normals
             for (int i = 0; i < 4; i++) {
                 chunkMesh.getNormals().add(rotation.mult(new Vector3f(1.0f, 0.0f, 0.0f)));
-                Matrix4f rotationMatrix = rotation.toRotationMatrix(new Matrix4f());
-                chunkMesh.getTangents().add(rotationMatrix.mult(new Vector4f(0.0f, 0.0f, -1.0f, 1.0f)));
             }
-            // uvs
-            TextureCoordinates textureCoordinates = textureCoordinatesFunction.apply(Direction.EAST);
-            float middleX = ((textureCoordinates.getMax().x - textureCoordinates.getMin().x) / 2) + textureCoordinates.getMin().x;
-            chunkMesh.getUvs().add(new Vector2f(middleX + thicknessExtend, textureCoordinates.getMin().y));
-            chunkMesh.getUvs().add(new Vector2f(middleX + thicknessExtend, textureCoordinates.getMax().y));
-            chunkMesh.getUvs().add(new Vector2f(middleX - thicknessExtend, textureCoordinates.getMin().y));
-            chunkMesh.getUvs().add(new Vector2f(middleX - thicknessExtend, textureCoordinates.getMax().y));
+            // vertex colors
+            chunkMesh.getColors().add(color);
+            chunkMesh.getColors().add(color);
+            chunkMesh.getColors().add(color);
+            chunkMesh.getColors().add(color);
         }
     }
 
-    private static void createWest(Vec3i location, Quaternion rotation, ChunkMesh chunkMesh, float blockScale, Function<Direction, TextureCoordinates> textureCoordinatesFunction, float thicknessExtend) {
+    private static void createWest(Vec3i location, Quaternion rotation, ChunkMesh chunkMesh, float blockScale, ColorRGBA color, float thicknessExtend) {
         // calculate index offset, we use this to connect the triangles
         int offset = chunkMesh.getPositions().size();
         // vertices
@@ -182,23 +163,19 @@ public class Pole implements Shape {
         chunkMesh.getIndices().add(offset + 2);
 
         if (!chunkMesh.isCollisionMesh()) {
-            // normals and tangents
+            // normals
             for (int i = 0; i < 4; i++) {
                 chunkMesh.getNormals().add(rotation.mult(new Vector3f(-1.0f, 0.0f, 0.0f)));
-                Matrix4f rotationMatrix = rotation.toRotationMatrix(new Matrix4f());
-                chunkMesh.getTangents().add(rotationMatrix.mult(new Vector4f(0.0f, 0.0f, 1.0f, 1.0f)));
             }
-            // uvs
-            TextureCoordinates textureCoordinates = textureCoordinatesFunction.apply(Direction.WEST);
-            float middleX = ((textureCoordinates.getMax().x - textureCoordinates.getMin().x) / 2) + textureCoordinates.getMin().x;
-            chunkMesh.getUvs().add(new Vector2f(middleX + thicknessExtend, textureCoordinates.getMin().y));
-            chunkMesh.getUvs().add(new Vector2f(middleX + thicknessExtend, textureCoordinates.getMax().y));
-            chunkMesh.getUvs().add(new Vector2f(middleX - thicknessExtend, textureCoordinates.getMin().y));
-            chunkMesh.getUvs().add(new Vector2f(middleX - thicknessExtend, textureCoordinates.getMax().y));
+            // vertex colors
+            chunkMesh.getColors().add(color);
+            chunkMesh.getColors().add(color);
+            chunkMesh.getColors().add(color);
+            chunkMesh.getColors().add(color);
         }
     }
 
-    private static void createDown(Vec3i location, Quaternion rotation, ChunkMesh chunkMesh, float blockScale, Function<Direction, TextureCoordinates> textureCoordinatesFunction, float thicknessExtend) {
+    private static void createDown(Vec3i location, Quaternion rotation, ChunkMesh chunkMesh, float blockScale, ColorRGBA color, float thicknessExtend) {
         // calculate index offset, we use this to connect the triangles
         int offset = chunkMesh.getPositions().size();
         // vertices
@@ -215,25 +192,19 @@ public class Pole implements Shape {
         chunkMesh.getIndices().add(offset + 2);
 
         if (!chunkMesh.isCollisionMesh()) {
-            // normals and tangents
+            // normals
             for (int i = 0; i < 4; i++) {
                 chunkMesh.getNormals().add(rotation.mult(new Vector3f(0.0f, -1.0f, 0.0f)));
-                Matrix4f rotationMatrix = rotation.toRotationMatrix(new Matrix4f());
-                chunkMesh.getTangents().add(rotationMatrix.mult(new Vector4f(1.0f, 0.0f, 0.0f, 1.0f)));
             }
-            // uvs
-            TextureCoordinates textureCoordinates = textureCoordinatesFunction.apply(Direction.DOWN);
-            float middleX = ((textureCoordinates.getMax().x - textureCoordinates.getMin().x) / 2) + textureCoordinates.getMin().x;
-            float middleY = ((textureCoordinates.getMax().y - textureCoordinates.getMin().y) / 2) + textureCoordinates.getMin().y;
-            float numberOfTextures = 1 / (textureCoordinates.getMax().y - textureCoordinates.getMin().y);
-            chunkMesh.getUvs().add(new Vector2f(middleX - thicknessExtend, middleY - thicknessExtend / numberOfTextures));
-            chunkMesh.getUvs().add(new Vector2f(middleX + thicknessExtend, middleY - thicknessExtend / numberOfTextures));
-            chunkMesh.getUvs().add(new Vector2f(middleX - thicknessExtend, middleY + thicknessExtend / numberOfTextures));
-            chunkMesh.getUvs().add(new Vector2f(middleX + thicknessExtend, middleY + thicknessExtend / numberOfTextures));
+            // vertex colors
+            chunkMesh.getColors().add(color);
+            chunkMesh.getColors().add(color);
+            chunkMesh.getColors().add(color);
+            chunkMesh.getColors().add(color);
         }
     }
 
-    private static void createUp(Vec3i location, Quaternion rotation, ChunkMesh chunkMesh, float blockScale, Function<Direction, TextureCoordinates> textureCoordinatesFunction, float thicknessExtend) {
+    private static void createUp(Vec3i location, Quaternion rotation, ChunkMesh chunkMesh, float blockScale, ColorRGBA color, float thicknessExtend) {
         // calculate index offset, we use this to connect the triangles
         int offset = chunkMesh.getPositions().size();
         // vertices
@@ -250,21 +221,15 @@ public class Pole implements Shape {
         chunkMesh.getIndices().add(offset + 2);
 
         if (!chunkMesh.isCollisionMesh()) {
-            // normals and tangents
+            // normals
             for (int i = 0; i < 4; i++) {
                 chunkMesh.getNormals().add(rotation.mult(new Vector3f(0.0f, 1.0f, 0.0f)));
-                Matrix4f rotationMatrix = rotation.toRotationMatrix(new Matrix4f());
-                chunkMesh.getTangents().add(rotationMatrix.mult(new Vector4f(1.0f, 0.0f, 0.0f, 1.0f)));
             }
-            // uvs
-            TextureCoordinates textureCoordinates = textureCoordinatesFunction.apply(Direction.UP);
-            float middleX = ((textureCoordinates.getMax().x - textureCoordinates.getMin().x) / 2) + textureCoordinates.getMin().x;
-            float middleY = ((textureCoordinates.getMax().y - textureCoordinates.getMin().y) / 2) + textureCoordinates.getMin().y;
-            float numberOfTextures = 1 / (textureCoordinates.getMax().y - textureCoordinates.getMin().y);
-            chunkMesh.getUvs().add(new Vector2f(middleX + thicknessExtend, middleY + thicknessExtend / numberOfTextures));
-            chunkMesh.getUvs().add(new Vector2f(middleX - thicknessExtend, middleY + thicknessExtend / numberOfTextures));
-            chunkMesh.getUvs().add(new Vector2f(middleX + thicknessExtend, middleY - thicknessExtend / numberOfTextures));
-            chunkMesh.getUvs().add(new Vector2f(middleX - thicknessExtend, middleY - thicknessExtend / numberOfTextures));
+            // vertex colors
+            chunkMesh.getColors().add(color);
+            chunkMesh.getColors().add(color);
+            chunkMesh.getColors().add(color);
+            chunkMesh.getColors().add(color);
         }
     }
 

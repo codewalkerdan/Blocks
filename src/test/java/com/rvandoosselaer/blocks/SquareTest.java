@@ -28,16 +28,15 @@ public class SquareTest {
     public void testDirection() {
         Block block = Block.builder()
                 .name("my-block")
-                .type("grass")
+                .type("default")
                 .shape(ShapeIds.SQUARE_WEST)
-                .usingMultipleImages(true)
                 .build();
 
         Chunk chunk = Chunk.createAt(new Vec3i(0, 0, 0));
         chunk.addBlock(0, 0, 0, block);
         chunk.createNode(BlocksConfig.getInstance().getChunkMeshGenerator());
 
-        Mesh mesh = ((Geometry) chunk.getNode().getChild("grass")).getMesh();
+        Mesh mesh = ((Geometry) chunk.getNode().getChild("default")).getMesh();
 
         // vertices of the west face
         List<Vector3f> positions = TestHelper.getPositions(mesh.getBuffer(VertexBuffer.Type.Position));

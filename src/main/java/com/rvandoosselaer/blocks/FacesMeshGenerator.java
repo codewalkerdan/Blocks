@@ -5,9 +5,6 @@ import com.jme3.renderer.queue.RenderQueue;
 import com.jme3.scene.Geometry;
 import com.jme3.scene.Mesh;
 import com.jme3.scene.Node;
-import com.jme3.scene.VertexBuffer;
-import com.jme3.util.mikktspace.MikkTSpaceImpl;
-import com.jme3.util.mikktspace.MikktspaceTangentGenerator;
 import com.simsilica.mathd.Vec3i;
 import lombok.ToString;
 import lombok.extern.slf4j.Slf4j;
@@ -175,9 +172,6 @@ public class FacesMeshGenerator implements ChunkMeshGenerator {
     private Geometry createGeometry(String type, ChunkMesh chunkMesh) {
         Mesh mesh = chunkMesh.generateMesh();
         chunkMesh.clear();
-        if (needsTangentGeneration(mesh)) {
-            generateTangents(mesh);
-        }
         Geometry geometry = new Geometry(type, mesh);
         TypeRegistry typeRegistry = BlocksConfig.getInstance().getTypeRegistry();
         geometry.setMaterial(typeRegistry.get(type).getMaterial());
@@ -187,28 +181,10 @@ public class FacesMeshGenerator implements ChunkMeshGenerator {
                 log.trace("Setting queue bucket to {} for geometry {}", RenderQueue.Bucket.Transparent, geometry);
             }
             geometry.setQueueBucket(RenderQueue.Bucket.Transparent);
-            // we presume that transparent blocks don't cast shadows, except for leaves blocks.
-            boolean castShadows = type.contains("leaves");
-            geometry.setShadowMode(castShadows ? RenderQueue.ShadowMode.CastAndReceive : RenderQueue.ShadowMode.Receive);
+            // translucent blocks don't cast shadows
+            geometry.setShadowMode(RenderQueue.ShadowMode.Receive);
         }
         return geometry;
-    }
-
-    private boolean needsTangentGeneration(Mesh mesh) {
-        if (mesh.getBuffer(VertexBuffer.Type.Tangent) == null) {
-            return true;
-        }
-        int requiredTangents = mesh.getBuffer(VertexBuffer.Type.Position).getNumElements();
-        int currentTangents = mesh.getBuffer(VertexBuffer.Type.Tangent).getNumElements();
-        return requiredTangents != currentTangents;
-    }
-
-    private void generateTangents(Mesh mesh) {
-        long tangentGeneratorStart = System.nanoTime();
-        MikktspaceTangentGenerator.genTangSpaceDefault(new MikkTSpaceImpl(mesh));
-        if (log.isTraceEnabled()) {
-            log.trace("Generating tangents using {} took {}ms", MikktspaceTangentGenerator.class, TimeUnit.NANOSECONDS.toMillis(System.nanoTime() - tangentGeneratorStart));
-        }
     }
 
     /**

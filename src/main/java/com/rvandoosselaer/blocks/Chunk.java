@@ -399,7 +399,6 @@ public class Chunk {
      * The default behaviour states that the face of a block is visible when:
      * - the neighbour block is not set
      * - the neighbour block is transparent and the asking block is not transparent
-     * - the neighbour block are leaves and the asking block are also leaves
      * - neighbour block is not a cube
      */
     private static class DefaultFaceVisibleFunction implements BiFunction<Block, Block, Boolean> {
@@ -422,9 +421,6 @@ public class Chunk {
                 return true;
             }
             if (neighbour.isTransparent() && !block.isTransparent()) {
-                return true;
-            }
-            if (block.getName().contains("leaves") && neighbour.getName().contains("leaves")) {
                 return true;
             }
             if (!cubeShapes.contains(neighbour.getShape())) {

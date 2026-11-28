@@ -24,7 +24,10 @@ public class BlockDefinition {
     private final Set<String> shapes = new HashSet<>();
     private boolean solid = true;
     private boolean transparent = false;
-    private boolean multiTexture = false;
+    /**
+     * Optional color of the blocks in the format #RRGGBB or #RRGGBBAA. When not set, the blocks are white.
+     */
+    private String color;
 
     public BlockDefinition addShape(String shape) {
         if (shape != null) {

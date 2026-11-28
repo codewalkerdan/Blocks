@@ -1,8 +1,7 @@
 package com.rvandoosselaer.blocks;
 
-import com.jme3.math.Vector2f;
+import com.jme3.math.ColorRGBA;
 import com.jme3.math.Vector3f;
-import com.jme3.math.Vector4f;
 import com.jme3.scene.Mesh;
 import com.jme3.scene.VertexBuffer;
 import com.jme3.util.BufferUtils;
@@ -18,7 +17,8 @@ import java.util.List;
 import java.util.concurrent.TimeUnit;
 
 /**
- * A class to help create a mesh for a specific block type of a chunk.
+ * A class to help create a mesh for a specific block type of a chunk. Each vertex has a position, a normal and a
+ * color.
  *
  * @author rvandoosselaer
  */
@@ -30,8 +30,7 @@ public class ChunkMesh {
     private boolean collisionMesh = false;
     private final List<Vector3f> positions = new ArrayList<>();
     private final List<Vector3f> normals = new ArrayList<>();
-    private final List<Vector4f> tangents = new ArrayList<>();
-    private final List<Vector2f> uvs = new ArrayList<>();
+    private final List<ColorRGBA> colors = new ArrayList<>();
     private final List<Integer> indices = new ArrayList<>();
 
     public ChunkMesh(boolean collisionMesh) {
@@ -45,13 +44,10 @@ public class ChunkMesh {
         mesh.setBuffer(VertexBuffer.Type.Position, 3, vector3fToBuffer(positions));
         mesh.setBuffer(VertexBuffer.Type.Index, 1, intToBuffer(indices));
 
-        // collision meshes don't require uvs, normals and tangents
+        // collision meshes don't require normals and colors
         if (!isCollisionMesh()) {
-            mesh.setBuffer(VertexBuffer.Type.TexCoord, 2, vector2fToBuffer(uvs));
             mesh.setBuffer(VertexBuffer.Type.Normal, 3, vector3fToBuffer(normals));
-            if (!tangents.isEmpty()) {
-                mesh.setBuffer(VertexBuffer.Type.Tangent, 4, vector4fToBuffer(tangents));
-            }
+            mesh.setBuffer(VertexBuffer.Type.Color, 4, colorToBuffer(colors));
         }
         mesh.updateBound();
         long stop = System.nanoTime();
@@ -64,9 +60,8 @@ public class ChunkMesh {
     public void clear() {
         positions.clear();
         indices.clear();
-        uvs.clear();
         normals.clear();
-        tangents.clear();
+        colors.clear();
     }
 
     private static FloatBuffer vector3fToBuffer(List<Vector3f> list) {
@@ -78,10 +73,10 @@ public class ChunkMesh {
         return buf;
     }
 
-    private static FloatBuffer vector2fToBuffer(List<Vector2f> list) {
-        FloatBuffer buf = BufferUtils.createFloatBuffer(list.size() * 2);
-        for (Vector2f vec : list) {
-            buf.put(vec.x).put(vec.y);
+    private static FloatBuffer colorToBuffer(List<ColorRGBA> list) {
+        FloatBuffer buf = BufferUtils.createFloatBuffer(list.size() * 4);
+        for (ColorRGBA color : list) {
+            buf.put(color.r).put(color.g).put(color.b).put(color.a);
         }
         flipBuffer(buf);
         return buf;
@@ -91,15 +86,6 @@ public class ChunkMesh {
         IntBuffer buf = BufferUtils.createIntBuffer(list.size());
         for (int i : list) {
             buf.put(i);
-        }
-        flipBuffer(buf);
-        return buf;
-    }
-
-    private static FloatBuffer vector4fToBuffer(List<Vector4f> list) {
-        FloatBuffer buf = BufferUtils.createFloatBuffer(list.size() * 4);
-        for (Vector4f vec : list) {
-            buf.put(vec.x).put(vec.y).put(vec.z).put(vec.w);
         }
         flipBuffer(buf);
         return buf;

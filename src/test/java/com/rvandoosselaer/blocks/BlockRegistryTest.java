@@ -1,6 +1,7 @@
 package com.rvandoosselaer.blocks;
 
 import com.jme3.asset.DesktopAssetManager;
+import com.jme3.math.ColorRGBA;
 import org.junit.jupiter.api.AfterAll;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeAll;
@@ -55,7 +56,7 @@ public class BlockRegistryTest {
     public void testGetDefaultBlock() {
         BlockRegistry blockRegistry = BlocksConfig.getInstance().getBlockRegistry();
 
-        assertNotNull(blockRegistry.get(BlockIds.WATER));
+        assertNotNull(blockRegistry.get(BlockIds.GHOSTLY));
     }
 
     @Test
@@ -63,9 +64,9 @@ public class BlockRegistryTest {
         BlockRegistry blockRegistry = BlocksConfig.getInstance().getBlockRegistry();
         int size = blockRegistry.getAll().size();
 
-        blockRegistry.remove(BlockIds.BIRCH_LOG);
+        blockRegistry.remove(BlockIds.ROUGH);
         assertEquals(size - 1, blockRegistry.getAll().size());
-        assertNull(blockRegistry.get(BlockIds.BIRCH_LOG));
+        assertNull(blockRegistry.get(BlockIds.ROUGH));
     }
 
     @Test
@@ -73,10 +74,10 @@ public class BlockRegistryTest {
         BlockRegistry blockRegistry = BlocksConfig.getInstance().getBlockRegistry();
         int size = blockRegistry.getAll().size();
 
-        Block block = blockRegistry.get(BlockIds.PALM_TREE_PLANKS);
+        Block block = blockRegistry.get(BlockIds.METALLIC);
         blockRegistry.remove(block);
         assertEquals(size - 1, blockRegistry.getAll().size());
-        assertNull(blockRegistry.get(BlockIds.PALM_TREE_PLANKS));
+        assertNull(blockRegistry.get(BlockIds.METALLIC));
     }
 
     @Test
@@ -89,22 +90,22 @@ public class BlockRegistryTest {
 
         Block block = blockRegistry.get("my-block-from-yaml");
         assertNotNull(block);
-        assertEquals("grass", block.getType());
+        assertEquals(TypeIds.GHOSTLY, block.getType());
         assertEquals("wedge", block.getShape());
         assertFalse(block.isSolid());
         assertTrue(block.isTransparent());
-        assertTrue(block.isUsingMultipleImages());
+        assertEquals(new ColorRGBA(1f, 0f, 0f, 0.5f).toString(), roundColor(block.getColor()).toString());
 
-        block = blockRegistry.get("oak_log");
+        block = blockRegistry.get(BlockIds.METALLIC);
         assertNotNull(block);
         assertEquals(ShapeIds.CUBE, block.getShape());
         assertTrue(block.isSolid());
         assertFalse(block.isTransparent());
-        assertFalse(block.isUsingMultipleImages());
+        assertEquals(Block.DEFAULT_COLOR, block.getColor());
 
         blockRegistry.load(BlockRegistryTest.class.getResourceAsStream("/blocks.json"));
 
-        block = blockRegistry.get("birch_planks-stairs_north");
+        block = blockRegistry.get("rough-stairs_north");
         assertNotNull(block);
         assertEquals("stairs_north", block.getShape());
     }
@@ -113,8 +114,8 @@ public class BlockRegistryTest {
     public void testRegisterMultipleBlocks() {
         BlockRegistry blockRegistry = BlocksConfig.getInstance().getBlockRegistry();
 
-        Block firstBlock = Block.create("a-very-custom-block", TypeIds.GRASS);
-        Block secondBlock = Block.create("another-very-custom-block", TypeIds.GRASS);
+        Block firstBlock = Block.create("a-very-custom-block", TypeIds.DEFAULT);
+        Block secondBlock = Block.create("another-very-custom-block", TypeIds.DEFAULT);
         blockRegistry.register(firstBlock, secondBlock);
 
         assertNotNull(blockRegistry.get("a-very-custom-block"));
@@ -132,6 +133,28 @@ public class BlockRegistryTest {
         assertNotNull(blockRegistry.get("a-very-custom-block"));
         assertNotNull(blockRegistry.get("another-very-custom-block"));
 
+    }
+
+    @Test
+    public void testDefaultBlocksForEachType() {
+        BlockRegistry blockRegistry = new BlockRegistry();
+
+        for (String type : TypeIds.ALL) {
+            Block block = blockRegistry.get(type);
+            assertNotNull(block);
+            assertEquals(type, block.getType());
+            assertEquals(ShapeIds.CUBE, block.getShape());
+            assertEquals(Block.DEFAULT_COLOR, block.getColor());
+            assertNotNull(blockRegistry.get(BlockIds.getName(type, ShapeIds.WEDGE_NORTH)));
+            assertNotNull(blockRegistry.get(BlockIds.getName(type, ShapeIds.CYLINDER_UP)));
+        }
+
+        assertTrue(blockRegistry.get(BlockIds.GHOSTLY).isTransparent());
+        assertFalse(blockRegistry.get(BlockIds.DEFAULT).isTransparent());
+    }
+
+    private static ColorRGBA roundColor(ColorRGBA color) {
+        return new ColorRGBA(Math.round(color.r * 100) / 100f, Math.round(color.g * 100) / 100f, Math.round(color.b * 100) / 100f, Math.round(color.a * 100) / 100f);
     }
 
     @AfterAll

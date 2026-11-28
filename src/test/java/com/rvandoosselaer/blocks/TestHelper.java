@@ -1,6 +1,6 @@
 package com.rvandoosselaer.blocks;
 
-import com.jme3.math.Vector2f;
+import com.jme3.math.ColorRGBA;
 import com.jme3.math.Vector3f;
 import com.jme3.scene.VertexBuffer;
 
@@ -37,24 +37,16 @@ public class TestHelper {
         return positions;
     }
 
-    public static List<Vector2f> getTexCoords(VertexBuffer uvBuffer) {
-        List<Vector2f> texCoords = new ArrayList<>();
-        for (int i = 0; i < uvBuffer.getNumElements(); i++) {
-            Vector2f v = new Vector2f();
-            for (int j = 0; j < uvBuffer.getNumComponents(); j++) {
-                float value = (Float) uvBuffer.getElementComponent(i, j);
-                switch (j) {
-                    case 0:
-                        v.setX(Math.round(value * precision) / precision);
-                        break;
-                    case 1:
-                        v.setY(Math.round(value * precision) / precision);
-                        break;
-                }
+    public static List<ColorRGBA> getColors(VertexBuffer colorBuffer) {
+        List<ColorRGBA> colors = new ArrayList<>();
+        for (int i = 0; i < colorBuffer.getNumElements(); i++) {
+            float[] values = new float[4];
+            for (int j = 0; j < colorBuffer.getNumComponents(); j++) {
+                values[j] = (Float) colorBuffer.getElementComponent(i, j);
             }
-            texCoords.add(v);
+            colors.add(new ColorRGBA(values[0], values[1], values[2], values[3]));
         }
-        return texCoords;
+        return colors;
     }
 
 }

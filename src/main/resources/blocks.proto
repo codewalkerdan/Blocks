@@ -8,6 +8,6 @@ message ChunkProto {
     repeated sint32 location = 1 [packed=true];
     // the size of the chunk, represented as an array of 3 integers. where size[0] = x, size[1] = y, size[2] = z
     repeated sint32 size = 2 [packed=true];
-    // the block array
+    // the block array. Each block is stored by its name, colored blocks are stored as 'name#RRGGBBAA'
     repeated string blocks = 3;
 }

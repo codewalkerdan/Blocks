@@ -1,8 +1,8 @@
 - name: my-block-from-yaml
-  type: grass
+  type: ghostly
   shape: wedge
   solid: false
   transparent: true
-  multiTexture: true
+  color: "#FF000080"
 
-- type: oak_log
+- type: metallic

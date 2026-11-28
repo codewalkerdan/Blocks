@@ -29,16 +29,15 @@ public class StairsInnerCornerTest {
         // when the stair is rotated to the west, the north face is now facing east
         Block block = Block.builder()
                 .name("my-block")
-                .type("grass")
+                .type("default")
                 .shape(ShapeIds.STAIRS_INNER_CORNER_WEST)
-                .usingMultipleImages(true)
                 .build();
 
         Chunk chunk = Chunk.createAt(new Vec3i(0, 0, 0));
         chunk.addBlock(0, 0, 0, block);
         chunk.createNode(BlocksConfig.getInstance().getChunkMeshGenerator());
 
-        Mesh mesh = ((Geometry) chunk.getNode().getChild("grass")).getMesh();
+        Mesh mesh = ((Geometry) chunk.getNode().getChild("default")).getMesh();
 
         // vertices of the east face
         List<Vector3f> positions = TestHelper.getPositions(mesh.getBuffer(VertexBuffer.Type.Position));
@@ -58,24 +57,23 @@ public class StairsInnerCornerTest {
     public void testDoNotRenderSharedFace() {
         Block block = Block.builder()
                 .name("my-block")
-                .type(TypeIds.BIRCH_LOG)
+                .type(TypeIds.ROUGH)
                 .shape(ShapeIds.STAIRS_INNER_CORNER_EAST)
-                .usingMultipleImages(true)
                 .build();
 
         Chunk chunk = Chunk.createAt(new Vec3i(0, 0, 0));
-        chunk.addBlock(0, 0, 0, BlocksConfig.getInstance().getBlockRegistry().get(BlockIds.GRASS));
+        chunk.addBlock(0, 0, 0, BlocksConfig.getInstance().getBlockRegistry().get(BlockIds.DEFAULT));
         chunk.addBlock(1, 0, 0, block);
         chunk.createNode(BlocksConfig.getInstance().getChunkMeshGenerator());
 
-        Mesh stairMesh = ((Geometry) chunk.getNode().getChild("birch_log")).getMesh();
+        Mesh stairMesh = ((Geometry) chunk.getNode().getChild("rough")).getMesh();
         // the shared face between the cube and the stairs should not exist. The stair shape should have 34 triangles.
         assertEquals(34, stairMesh.getTriangleCount());
 
         // when the cube is removed, the wedge should have all 36 triangles
         chunk.removeBlock(0, 0, 0);
         chunk.createNode(BlocksConfig.getInstance().getChunkMeshGenerator());
-        stairMesh = ((Geometry) chunk.getNode().getChild("birch_log")).getMesh();
+        stairMesh = ((Geometry) chunk.getNode().getChild("rough")).getMesh();
         assertEquals(36, stairMesh.getTriangleCount());
     }
 }

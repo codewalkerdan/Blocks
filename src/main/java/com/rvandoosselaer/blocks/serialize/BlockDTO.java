@@ -23,7 +23,10 @@ public class BlockDTO {
     private String shape = ShapeIds.CUBE;
     private boolean solid = true;
     private boolean transparent = false;
-    private boolean multiTexture = false;
+    /**
+     * Optional color of the block in the format #RRGGBB or #RRGGBBAA. When not set, the block is white.
+     */
+    private String color;
 
     public String getName() {
         if (name == null) {

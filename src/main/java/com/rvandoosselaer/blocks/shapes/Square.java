@@ -1,10 +1,8 @@
 package com.rvandoosselaer.blocks.shapes;
 
-import com.jme3.math.Matrix4f;
+import com.jme3.math.ColorRGBA;
 import com.jme3.math.Quaternion;
-import com.jme3.math.Vector2f;
 import com.jme3.math.Vector3f;
-import com.jme3.math.Vector4f;
 import com.rvandoosselaer.blocks.BlocksConfig;
 import com.rvandoosselaer.blocks.Chunk;
 import com.rvandoosselaer.blocks.ChunkMesh;
@@ -35,11 +33,12 @@ public class Square implements Shape {
         float blockScale = BlocksConfig.getInstance().getBlockScale();
         // get the rotation of the shape based on the direction
         Quaternion rotation = Shape.getRotationFromDirection(direction);
+        ColorRGBA color = chunk.getBlock(location.x, location.y, location.z).getColor();
 
-        createFace(location, rotation, chunkMesh, blockScale);
+        createFace(location, rotation, chunkMesh, blockScale, color);
     }
 
-    private static void createFace(Vec3i location, Quaternion rotation, ChunkMesh chunkMesh, float blockScale) {
+    private static void createFace(Vec3i location, Quaternion rotation, ChunkMesh chunkMesh, float blockScale, ColorRGBA color) {
         // calculate index offset, we use this to connect the triangles
         int offset = chunkMesh.getPositions().size();
         // vertices
@@ -56,17 +55,15 @@ public class Square implements Shape {
         chunkMesh.getIndices().add(offset + 2);
 
         if (!chunkMesh.isCollisionMesh()) {
-            // normals and tangents
+            // normals
             for (int i = 0; i < 4; i++) {
                 chunkMesh.getNormals().add(rotation.mult(new Vector3f(0.0f, 1.0f, 0.0f)));
-                Matrix4f rotationMatrix = rotation.toRotationMatrix(new Matrix4f());
-                chunkMesh.getTangents().add(rotationMatrix.mult(new Vector4f(1.0f, 0.0f, 0.0f, 1.0f)));
             }
-            // uvs
-            chunkMesh.getUvs().add(new Vector2f(1.0f, 1.0f));
-            chunkMesh.getUvs().add(new Vector2f(0.0f, 1.0f));
-            chunkMesh.getUvs().add(new Vector2f(1.0f, 0.0f));
-            chunkMesh.getUvs().add(new Vector2f(0.0f, 0.0f));
+            // vertex colors
+            chunkMesh.getColors().add(color);
+            chunkMesh.getColors().add(color);
+            chunkMesh.getColors().add(color);
+            chunkMesh.getColors().add(color);
         }
     }
 

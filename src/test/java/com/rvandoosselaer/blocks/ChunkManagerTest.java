@@ -98,7 +98,7 @@ public class ChunkManagerTest {
     @Test
     public void testRequestChunkWithRepository() throws InterruptedException {
         Chunk chunk = Chunk.createAt(new Vec3i(0, 0, 0));
-        chunk.addBlock(0, 0, 0, BlocksConfig.getInstance().getBlockRegistry().get(BlockIds.GRASS));
+        chunk.addBlock(0, 0, 0, BlocksConfig.getInstance().getBlockRegistry().get(BlockIds.DEFAULT));
         chunk.update();
 
         ChunkRepository repository = Mockito.mock(ChunkRepository.class);
@@ -125,7 +125,7 @@ public class ChunkManagerTest {
     @Test
     public void testRequestChunkWithGenerator() throws InterruptedException {
         Chunk chunk = Chunk.createAt(new Vec3i(0, 0, 0));
-        chunk.addBlock(0, 0, 0, BlocksConfig.getInstance().getBlockRegistry().get(BlockIds.GRASS));
+        chunk.addBlock(0, 0, 0, BlocksConfig.getInstance().getBlockRegistry().get(BlockIds.DEFAULT));
         chunk.update();
 
         ChunkGenerator generator = Mockito.mock(ChunkGenerator.class);
@@ -301,10 +301,10 @@ public class ChunkManagerTest {
         Optional<Chunk> optionalChunk = chunkManager.getChunk(new Vec3i(0, 0, 0));
 
         assertTrue(optionalChunk.isPresent());
-        assertEquals(optionalChunk.get().getBlock(new Vec3i(0, 0, 0)), BlocksConfig.getInstance().getBlockRegistry().get(BlockIds.GRASS));
+        assertEquals(optionalChunk.get().getBlock(new Vec3i(0, 0, 0)), BlocksConfig.getInstance().getBlockRegistry().get(BlockIds.DEFAULT));
 
-        chunkManager.addBlock(new Vector3f(1.8f, 1.8f, 1.8f), BlocksConfig.getInstance().getBlockRegistry().get(BlockIds.GRASS));
-        assertEquals(optionalChunk.get().getBlock(new Vec3i(0, 0, 0)), BlocksConfig.getInstance().getBlockRegistry().get(BlockIds.GRASS));
+        chunkManager.addBlock(new Vector3f(1.8f, 1.8f, 1.8f), BlocksConfig.getInstance().getBlockRegistry().get(BlockIds.DEFAULT));
+        assertEquals(optionalChunk.get().getBlock(new Vec3i(0, 0, 0)), BlocksConfig.getInstance().getBlockRegistry().get(BlockIds.DEFAULT));
 
         BlocksConfig.getInstance().setBlockScale(1f);
     }
@@ -317,7 +317,7 @@ public class ChunkManagerTest {
         Optional<Chunk> optionalChunk = chunkManager.getChunk(new Vec3i(0, 0, 0));
 
         assertTrue(optionalChunk.isPresent());
-        assertEquals(optionalChunk.get().getBlock(new Vec3i(0, 0, 0)), BlocksConfig.getInstance().getBlockRegistry().get(BlockIds.GRASS));
+        assertEquals(optionalChunk.get().getBlock(new Vec3i(0, 0, 0)), BlocksConfig.getInstance().getBlockRegistry().get(BlockIds.DEFAULT));
 
         chunkManager.removeBlock(new Vector3f(1.2f, 1.3f, 1.8f));
 
@@ -334,7 +334,7 @@ public class ChunkManagerTest {
 
         Optional<Block> optionalBlock = chunkManager.getBlock(new Vector3f(0.5f, 0.2f, 0.8f));
         assertTrue(optionalBlock.isPresent());
-        assertEquals(optionalBlock.get(), BlocksConfig.getInstance().getBlockRegistry().get(BlockIds.GRASS));
+        assertEquals(optionalBlock.get(), BlocksConfig.getInstance().getBlockRegistry().get(BlockIds.DEFAULT));
     }
 
     @Test
@@ -347,7 +347,7 @@ public class ChunkManagerTest {
 
         Optional<Block> optionalBlock = chunkManager.getBlock(collisionResult);
         assertTrue(optionalBlock.isPresent());
-        assertEquals(optionalBlock.get(), BlocksConfig.getInstance().getBlockRegistry().get(BlockIds.GRASS));
+        assertEquals(optionalBlock.get(), BlocksConfig.getInstance().getBlockRegistry().get(BlockIds.DEFAULT));
     }
 
     @Test
@@ -359,7 +359,7 @@ public class ChunkManagerTest {
 
         optionalBlock = chunkManager.getNeighbourBlock(new Vector3f(1.4f, 0.5f, 0.3f), Direction.WEST);
         assertTrue(optionalBlock.isPresent());
-        assertEquals(optionalBlock.get(), BlocksConfig.getInstance().getBlockRegistry().get(BlockIds.GRASS));
+        assertEquals(optionalBlock.get(), BlocksConfig.getInstance().getBlockRegistry().get(BlockIds.DEFAULT));
     }
 
     @Test
@@ -372,7 +372,7 @@ public class ChunkManagerTest {
 
         Optional<Block> optionalBlock = chunkManager.getNeighbourBlock(collisionResult);
         assertTrue(optionalBlock.isPresent());
-        assertEquals(optionalBlock.get(), BlocksConfig.getInstance().getBlockRegistry().get(BlockIds.GRASS));
+        assertEquals(optionalBlock.get(), BlocksConfig.getInstance().getBlockRegistry().get(BlockIds.DEFAULT));
 
         collisionResult.setContactPoint(new Vector3f(0.993f, 0.5f, 0.3f));
         collisionResult.setContactNormal(new Vector3f(Vector3f.UNIT_X));
@@ -427,7 +427,7 @@ public class ChunkManagerTest {
 
         Mockito.reset(listener);
 
-        chunkManager.addBlock(new Vector3f(0, 0, 0), BlocksConfig.getInstance().getBlockRegistry().get(BlockIds.GRASS));
+        chunkManager.addBlock(new Vector3f(0, 0, 0), BlocksConfig.getInstance().getBlockRegistry().get(BlockIds.DEFAULT));
 
         updateChunkManager(3, chunkManager);
 
@@ -459,7 +459,7 @@ public class ChunkManagerTest {
         Thread.sleep(50);
         chunkManager.update();
 
-        chunkManager.addBlock(new Vector3f(0.7f, 0.9f, 0.3f), BlocksConfig.getInstance().getBlockRegistry().get(BlockIds.GRASS));
+        chunkManager.addBlock(new Vector3f(0.7f, 0.9f, 0.3f), BlocksConfig.getInstance().getBlockRegistry().get(BlockIds.DEFAULT));
         return chunkManager;
     }
 

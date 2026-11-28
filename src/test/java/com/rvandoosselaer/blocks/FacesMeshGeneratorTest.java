@@ -31,7 +31,7 @@ public class FacesMeshGeneratorTest {
         BlockRegistry blockRegistry = BlocksConfig.getInstance().getBlockRegistry();
 
         Chunk chunk = Chunk.createAt(new Vec3i(0, 0, 0));
-        chunk.addBlock(0, 0, 0, blockRegistry.get("grass"));
+        chunk.addBlock(0, 0, 0, blockRegistry.get("default"));
         chunk.createNode(BlocksConfig.getInstance().getChunkMeshGenerator());
 
         Mesh mesh = ((Geometry) chunk.getNode().getChild(0)).getMesh();
@@ -45,8 +45,8 @@ public class FacesMeshGeneratorTest {
 
         ChunkMeshGenerator meshGenerator = BlocksConfig.getInstance().getChunkMeshGenerator();
         Chunk chunk = Chunk.createAt(new Vec3i(0, 0, 0));
-        chunk.addBlock(0, 0, 0, blockRegistry.get("grass"));
-        chunk.addBlock(0, 1, 0, blockRegistry.get("grass"));
+        chunk.addBlock(0, 0, 0, blockRegistry.get("default"));
+        chunk.addBlock(0, 1, 0, blockRegistry.get("default"));
         chunk.createNode(meshGenerator);
 
         Mesh mesh = ((Geometry) chunk.getNode().getChild(0)).getMesh();
@@ -54,19 +54,19 @@ public class FacesMeshGeneratorTest {
         assertEquals(10 * 2, mesh.getTriangleCount());
 
         // render the shared face of the not transparent block, do not render the shared face of the transparent block
-        assertTrue(blockRegistry.get("water").isTransparent());
-        chunk.addBlock(0, 1, 0, blockRegistry.get("water"));
+        assertTrue(blockRegistry.get("ghostly").isTransparent());
+        chunk.addBlock(0, 1, 0, blockRegistry.get("ghostly"));
         chunk.createNode(meshGenerator);
 
         // one geometry per type
         assertEquals(2, chunk.getNode().getChildren().size());
 
-        // grass
-        mesh = ((Geometry) chunk.getNode().getChild(blockRegistry.get("grass").getType())).getMesh();
+        // default
+        mesh = ((Geometry) chunk.getNode().getChild(blockRegistry.get("default").getType())).getMesh();
         assertEquals(6 * 2, mesh.getTriangleCount());
 
-        // water
-        mesh = ((Geometry) chunk.getNode().getChild(blockRegistry.get("water").getType())).getMesh();
+        // ghostly
+        mesh = ((Geometry) chunk.getNode().getChild(blockRegistry.get("ghostly").getType())).getMesh();
         assertEquals(5 * 2, mesh.getTriangleCount());
     }
 
@@ -77,10 +77,10 @@ public class FacesMeshGeneratorTest {
         Vec3i chunkSize = BlocksConfig.getInstance().getChunkSize();
 
         Chunk chunk = Chunk.createAt(new Vec3i(0, 0, 0));
-        chunk.addBlock(chunkSize.x - 1, 0, 0, blockRegistry.get("grass"));
+        chunk.addBlock(chunkSize.x - 1, 0, 0, blockRegistry.get("default"));
 
         Chunk neighbour = Chunk.createAt(new Vec3i(1, 0, 0));
-        neighbour.addBlock(0, 0, 0, blockRegistry.get("grass"));
+        neighbour.addBlock(0, 0, 0, blockRegistry.get("default"));
 
         ChunkCache chunkResolver = new ChunkCache();
         chunkResolver.addAll(chunk, neighbour);

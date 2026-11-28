@@ -29,16 +29,15 @@ public class PyramidTest {
         // when the pyramid is rotated to the west, the down face is now facing east
         Block block = Block.builder()
                 .name("my-block")
-                .type("grass")
+                .type("default")
                 .shape(ShapeIds.PYRAMID_WEST)
-                .usingMultipleImages(true)
                 .build();
 
         Chunk chunk = Chunk.createAt(new Vec3i(0, 0, 0));
         chunk.addBlock(0, 0, 0, block);
         chunk.createNode(BlocksConfig.getInstance().getChunkMeshGenerator());
 
-        Mesh mesh = ((Geometry) chunk.getNode().getChild("grass")).getMesh();
+        Mesh mesh = ((Geometry) chunk.getNode().getChild("default")).getMesh();
 
         // vertices of the east face
         List<Vector3f> positions = TestHelper.getPositions(mesh.getBuffer(VertexBuffer.Type.Position));
@@ -58,24 +57,23 @@ public class PyramidTest {
     public void testDoNotRenderSharedFace() {
         Block block = Block.builder()
                 .name("my-block")
-                .type(TypeIds.BIRCH_LOG)
+                .type(TypeIds.ROUGH)
                 .shape(ShapeIds.PYRAMID_DOWN)
-                .usingMultipleImages(true)
                 .build();
 
         Chunk chunk = Chunk.createAt(new Vec3i(0, 0, 0));
         chunk.addBlock(0, 0, 0, block);
-        chunk.addBlock(0, 1, 0, BlocksConfig.getInstance().getBlockRegistry().get(BlockIds.GRASS));
+        chunk.addBlock(0, 1, 0, BlocksConfig.getInstance().getBlockRegistry().get(BlockIds.DEFAULT));
         chunk.createNode(BlocksConfig.getInstance().getChunkMeshGenerator());
 
-        Mesh pyramidMesh = ((Geometry) chunk.getNode().getChild("birch_log")).getMesh();
+        Mesh pyramidMesh = ((Geometry) chunk.getNode().getChild("rough")).getMesh();
         // the shared face between the cube and the triangle should not exist. The pyramid shape should have 4 triangles.
         assertEquals(4, pyramidMesh.getTriangleCount());
 
         // when the cube is removed, the pyramid should have all 6 triangles
         chunk.removeBlock(0, 1, 0);
         chunk.createNode(BlocksConfig.getInstance().getChunkMeshGenerator());
-        pyramidMesh = ((Geometry) chunk.getNode().getChild("birch_log")).getMesh();
+        pyramidMesh = ((Geometry) chunk.getNode().getChild("rough")).getMesh();
         assertEquals(6, pyramidMesh.getTriangleCount());
     }
 }

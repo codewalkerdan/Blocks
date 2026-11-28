@@ -1,0 +1,8 @@
+Material Rough Block : Common/MatDefs/Light/PBRLighting.j3md {
+    MaterialParameters {
+        BaseColor : 1.0 1.0 1.0 1.0
+        Metallic : 0.0
+        Roughness : 1.0
+        UseVertexColor : true
+    }
+}

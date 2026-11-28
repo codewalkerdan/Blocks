@@ -25,35 +25,35 @@ public class ChunkTest {
         BlocksConfig.getInstance().setChunkSize(new Vec3i(3, 3, 3));
 
         Chunk chunk = Chunk.createAt(new Vec3i(0, 0, 0));
-        chunk.addBlock(0, 0, 0, blockRegistry.get("grass"));
-        chunk.addBlock(2, 1, 1, blockRegistry.get("grass"));
-        chunk.addBlock(2, 2, 2, blockRegistry.get("grass"));
+        chunk.addBlock(0, 0, 0, blockRegistry.get("default"));
+        chunk.addBlock(2, 1, 1, blockRegistry.get("default"));
+        chunk.addBlock(2, 2, 2, blockRegistry.get("default"));
 
-        assertEquals(blockRegistry.get("grass"), chunk.getBlock(0, 0, 0));
-        assertEquals(blockRegistry.get("grass"), chunk.getBlock(2, 1, 1));
-        assertEquals(blockRegistry.get("grass"), chunk.getBlock(2, 2, 2));
+        assertEquals(blockRegistry.get("default"), chunk.getBlock(0, 0, 0));
+        assertEquals(blockRegistry.get("default"), chunk.getBlock(2, 1, 1));
+        assertEquals(blockRegistry.get("default"), chunk.getBlock(2, 2, 2));
 
         BlocksConfig.getInstance().setChunkSize(new Vec3i(32, 32, 32));
 
         chunk = Chunk.createAt(new Vec3i());
         Vec3i blockLocation = new Vec3i(FastMath.nextRandomInt(0, 31), FastMath.nextRandomInt(0, 31), FastMath.nextRandomInt(0, 31));
-        chunk.addBlock(blockLocation.x, blockLocation.y, blockLocation.z, blockRegistry.get("grass"));
+        chunk.addBlock(blockLocation.x, blockLocation.y, blockLocation.z, blockRegistry.get("default"));
 
-        assertEquals(blockRegistry.get("grass"), chunk.getBlock(blockLocation.x, blockLocation.y, blockLocation.z));
+        assertEquals(blockRegistry.get("default"), chunk.getBlock(blockLocation.x, blockLocation.y, blockLocation.z));
 
         BlocksConfig.getInstance().setChunkSize(new Vec3i(15, 1, 15));
         chunk = Chunk.createAt(new Vec3i());
         blockLocation = new Vec3i(10, 0, 10);
-        chunk.addBlock(blockLocation.x, blockLocation.y, blockLocation.z, blockRegistry.get("grass"));
+        chunk.addBlock(blockLocation.x, blockLocation.y, blockLocation.z, blockRegistry.get("default"));
 
-        assertEquals(blockRegistry.get("grass"), chunk.getBlock(blockLocation.x, blockLocation.y, blockLocation.z));
+        assertEquals(blockRegistry.get("default"), chunk.getBlock(blockLocation.x, blockLocation.y, blockLocation.z));
 
         BlocksConfig.getInstance().setChunkSize(new Vec3i(16, 128, 32));
         chunk = Chunk.createAt(new Vec3i());
         blockLocation = new Vec3i(6, 79, 3);
-        chunk.addBlock(blockLocation.x, blockLocation.y, blockLocation.z, blockRegistry.get("grass"));
+        chunk.addBlock(blockLocation.x, blockLocation.y, blockLocation.z, blockRegistry.get("default"));
 
-        assertEquals(blockRegistry.get("grass"), chunk.getBlock(6, 79, 3));
+        assertEquals(blockRegistry.get("default"), chunk.getBlock(6, 79, 3));
     }
 
     @Test
@@ -97,7 +97,7 @@ public class ChunkTest {
         assertFalse(chunk.isFull());
 
         // not empty, not full
-        chunk.addBlock(0, 0, 0, blockRegistry.get("grass"));
+        chunk.addBlock(0, 0, 0, blockRegistry.get("default"));
         chunk.update();
 
         assertFalse(chunk.isEmpty());
@@ -107,7 +107,7 @@ public class ChunkTest {
         for (int x = 0; x < BlocksConfig.getInstance().getChunkSize().x; x++) {
             for (int y = 0; y < BlocksConfig.getInstance().getChunkSize().y; y++) {
                 for (int z = 0; z < BlocksConfig.getInstance().getChunkSize().z; z++) {
-                    chunk.addBlock(x, y, z, blockRegistry.get("grass"));
+                    chunk.addBlock(x, y, z, blockRegistry.get("default"));
                 }
             }
         }

@@ -1,8 +1,8 @@
-# Stairs - birch_planks
-- type: birch_planks
+# Stairs - metallic, red
+- type: metallic
   solid: true
   transparent: false
-  multiTexture: false
+  color: "#FF0000"
   shapes:
     - stairs_north
     - stairs_east
@@ -14,4 +14,4 @@
     - stairs_inverted_west
 
 # Invalid blockdefinition, will be skipped
-- type: grass
+- type: default

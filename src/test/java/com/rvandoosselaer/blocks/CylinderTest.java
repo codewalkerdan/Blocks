@@ -28,16 +28,15 @@ public class CylinderTest {
         // when the cylinder is rotated to the east, the up face is now facing east
         Block block = Block.builder()
                 .name("my-block")
-                .type("grass")
+                .type("default")
                 .shape(ShapeIds.CYLINDER_EAST)
-                .usingMultipleImages(true)
                 .build();
 
         Chunk chunk = Chunk.createAt(new Vec3i(0, 0, 0));
         chunk.addBlock(0, 0, 0, block);
         chunk.createNode(BlocksConfig.getInstance().getChunkMeshGenerator());
 
-        Mesh mesh = ((Geometry) chunk.getNode().getChild("grass")).getMesh();
+        Mesh mesh = ((Geometry) chunk.getNode().getChild("default")).getMesh();
 
         // get the center vertex of the top and bottom cap; those should be to the east and west
         List<Vector3f> positions = TestHelper.getPositions(mesh.getBuffer(VertexBuffer.Type.Position));
@@ -51,15 +50,14 @@ public class CylinderTest {
         // rotate the block down
         block = Block.builder()
                 .name("my-block")
-                .type("grass")
+                .type("default")
                 .shape(ShapeIds.CYLINDER_DOWN)
-                .usingMultipleImages(true)
                 .build();
 
         chunk.addBlock(0, 0, 0, block);
         chunk.createNode(BlocksConfig.getInstance().getChunkMeshGenerator());
 
-        mesh = ((Geometry) chunk.getNode().getChild("grass")).getMesh();
+        mesh = ((Geometry) chunk.getNode().getChild("default")).getMesh();
 
         // get the center vertex of the top and bottom cap; those should be to the east and west
         positions = TestHelper.getPositions(mesh.getBuffer(VertexBuffer.Type.Position));

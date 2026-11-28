@@ -26,16 +26,15 @@ public class SlabTest {
         // when the slab is rotated to the west, the down face is now facing east
         Block block = Block.builder()
                 .name("my-block")
-                .type("grass")
+                .type("default")
                 .shape(ShapeIds.SLAB_WEST)
-                .usingMultipleImages(true)
                 .build();
 
         Chunk chunk = Chunk.createAt(new Vec3i(0, 0, 0));
         chunk.addBlock(0, 0, 0, block);
         chunk.createNode(BlocksConfig.getInstance().getChunkMeshGenerator());
 
-        Mesh mesh = ((Geometry) chunk.getNode().getChild("grass")).getMesh();
+        Mesh mesh = ((Geometry) chunk.getNode().getChild("default")).getMesh();
 
         // vertices of the east face
         List<Vector3f> positions = TestHelper.getPositions(mesh.getBuffer(VertexBuffer.Type.Position));
@@ -55,24 +54,23 @@ public class SlabTest {
     public void testDoNotRenderSharedFace() {
         Block block = Block.builder()
                 .name("my-block")
-                .type(TypeIds.BIRCH_LOG)
+                .type(TypeIds.ROUGH)
                 .shape(ShapeIds.SLAB_EAST)
-                .usingMultipleImages(true)
                 .build();
 
         Chunk chunk = Chunk.createAt(new Vec3i(0, 0, 0));
-        chunk.addBlock(0, 0, 0, BlocksConfig.getInstance().getBlockRegistry().get(BlockIds.GRASS));
+        chunk.addBlock(0, 0, 0, BlocksConfig.getInstance().getBlockRegistry().get(BlockIds.DEFAULT));
         chunk.addBlock(1, 0, 0, block);
         chunk.createNode(BlocksConfig.getInstance().getChunkMeshGenerator());
 
-        Mesh slabMesh = ((Geometry) chunk.getNode().getChild("birch_log")).getMesh();
+        Mesh slabMesh = ((Geometry) chunk.getNode().getChild("rough")).getMesh();
         // the shared face between the cube and the slab should not exist. The slab shape should have 10 triangles.
         assertEquals(10, slabMesh.getTriangleCount());
 
         // when the cube is removed, the pole should have all 12 triangles
         chunk.removeBlock(0, 0, 0);
         chunk.createNode(BlocksConfig.getInstance().getChunkMeshGenerator());
-        slabMesh = ((Geometry) chunk.getNode().getChild("birch_log")).getMesh();
+        slabMesh = ((Geometry) chunk.getNode().getChild("rough")).getMesh();
         assertEquals(12, slabMesh.getTriangleCount());
     }
 

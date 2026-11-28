@@ -1,0 +1,15 @@
+Material Ghostly Block : Common/MatDefs/Light/PBRLighting.j3md {
+    MaterialParameters {
+        // the alpha of the base color is multiplied with the alpha of the vertex color
+        BaseColor : 1.0 1.0 1.0 0.45
+        Metallic : 0.0
+        Roughness : 0.15
+        Emissive : 0.05 0.05 0.08 1.0
+        EmissivePower : 1.0
+        EmissiveIntensity : 1.0
+        UseVertexColor : true
+    }
+    AdditionalRenderState {
+        Blend Alpha
+    }
+}

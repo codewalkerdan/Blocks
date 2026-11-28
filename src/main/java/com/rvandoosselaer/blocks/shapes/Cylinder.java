@@ -1,8 +1,8 @@
 package com.rvandoosselaer.blocks.shapes;
 
+import com.jme3.math.ColorRGBA;
 import com.jme3.math.FastMath;
 import com.jme3.math.Quaternion;
-import com.jme3.math.Vector2f;
 import com.jme3.math.Vector3f;
 import com.rvandoosselaer.blocks.Block;
 import com.rvandoosselaer.blocks.BlocksConfig;
@@ -10,13 +10,10 @@ import com.rvandoosselaer.blocks.Chunk;
 import com.rvandoosselaer.blocks.ChunkMesh;
 import com.rvandoosselaer.blocks.Direction;
 import com.rvandoosselaer.blocks.Shape;
-import com.rvandoosselaer.blocks.TextureCoordinates;
-import com.rvandoosselaer.blocks.TypeRegistry;
 import com.simsilica.mathd.Vec3i;
 import lombok.Getter;
 import lombok.ToString;
 
-import java.util.function.Function;
 
 /**
  * A shape implementation for a cylinder. The default direction of a cylinder is UP. A direction of NORTH/EAST/SOUTH/WEST will
@@ -61,13 +58,7 @@ public class Cylinder implements Shape {
         float blockScale = BlocksConfig.getInstance().getBlockScale();
 
         Block block = chunk.getBlock(location.x, location.y, location.z);
-        String typeName = block.getType();
-        TypeRegistry typeRegistry = BlocksConfig.getInstance().getTypeRegistry();
-        Function<Direction, TextureCoordinates> textureCoordinatesFunction = typeRegistry.get(typeName).getTextureCoordinatesFunction();
-        TextureCoordinates textureCoordinatesUp = textureCoordinatesFunction.apply(Direction.UP);
-        TextureCoordinates textureCoordinatesDown = textureCoordinatesFunction.apply(Direction.DOWN);
-        TextureCoordinates textureCoordinatesSide = textureCoordinatesFunction.apply(Direction.NORTH);
-        float numberOfTexturesY = 1 / (textureCoordinatesUp.getMax().y - textureCoordinatesUp.getMin().y);
+        ColorRGBA color = block.getColor();
 
         // get the rotation of the shape based on the direction
         // we use the jme implementation of a cylinder shape, this shape is by default rotated Direction.SOUTH: horizontal
@@ -76,7 +67,7 @@ public class Cylinder implements Shape {
         // Direction.UP to calculate the rotations.
         Quaternion rotation = getRotationFromDirection(direction);
 
-        // Vertices : One per radial sample plus one duplicate for texture closing around the sides.
+        // Vertices : One per radial sample plus one duplicate for closing around the sides.
         int verticesCount = axisSamples * (radialSamples + 1);
         // Triangles: Two per side rectangle, which is the product of numbers of samples.
         int trianglesCount = axisSamples * radialSamples * 2;
@@ -94,7 +85,7 @@ public class Cylinder implements Shape {
             circlePoints[circlePoint][0] = FastMath.cos(angle);
             circlePoints[circlePoint][1] = FastMath.sin(angle);
         }
-        // Add a point to close the texture around the side of the cylinder.
+        // Add a point to close the mesh around the side of the cylinder.
         circlePoints[radialSamples][0] = circlePoints[0][0];
         circlePoints[radialSamples][1] = circlePoints[0][1];
 
@@ -136,12 +127,7 @@ public class Cylinder implements Shape {
                 Vector3f currentNormal = circleNormals[circlePoint];
                 chunkMesh.getNormals().add(Shape.createVertex(rotation.mult(currentNormal), location, blockScale));
 
-                // Texture
-                // The X is the angular position of the point.
-                float uvX = (float) circlePoint / radialSamples;
-                float uvY = (height / 2 + currentHeight / numberOfTexturesY) - textureCoordinatesFunction.apply(Direction.NORTH).getMax().y;
-
-                chunkMesh.getUvs().add(new Vector2f(uvX, uvY));
+                chunkMesh.getColors().add(color);
             }
         }
 
@@ -155,9 +141,7 @@ public class Cylinder implements Shape {
 
             chunkMesh.getNormals().add(Shape.createVertex(rotation.mult(new Vector3f(0, 0, -1)), location, blockScale));
 
-            float uvX = (float) circlePoint / radialSamples;
-            float uvY = bottomRadius / (bottomRadius + (height / numberOfTexturesY) + topRadius);
-            chunkMesh.getUvs().add(new Vector2f(uvX, uvY));
+            chunkMesh.getColors().add(color);
         }
         // Top
         for (int circlePoint = 0; circlePoint < radialSamples + 1; circlePoint++) {
@@ -169,19 +153,16 @@ public class Cylinder implements Shape {
 
             chunkMesh.getNormals().add(Shape.createVertex(rotation.mult(new Vector3f(0, 0, 1)), location, blockScale));
 
-            float uvX = (float) circlePoint / radialSamples;
-            float uvY = (bottomRadius + (height / numberOfTexturesY)) / (bottomRadius + (height / numberOfTexturesY) + topRadius);
-            chunkMesh.getUvs().add(new Vector2f(uvX, uvY));
+            chunkMesh.getColors().add(color);
         }
         // Add the centers of the caps.
         chunkMesh.getPositions().add(Shape.createVertex(rotation.mult(new Vector3f(0, 0, -height / 2)), location, blockScale));
         chunkMesh.getNormals().add(Shape.createVertex(rotation.mult(new Vector3f(0, 0, -1)), location, blockScale));
-        float oneThirdY = 1 / (numberOfTexturesY * 3);
-        chunkMesh.getUvs().add(new Vector2f(0.5f, textureCoordinatesFunction.apply(Direction.DOWN).getMin().y + oneThirdY));
+        chunkMesh.getColors().add(color);
 
         chunkMesh.getPositions().add(Shape.createVertex(rotation.mult(new Vector3f(0, 0, height / 2)), location, blockScale));
         chunkMesh.getNormals().add(Shape.createVertex(rotation.mult(new Vector3f(0, 0, 1)), location, blockScale));
-        chunkMesh.getUvs().add(new Vector2f(0.5f, textureCoordinatesFunction.apply(Direction.UP).getMin().y));
+        chunkMesh.getColors().add(color);
 
         // Add the triangles indexes.
         for (int axisSample = 0; axisSample < axisSamples - 1; axisSample++) {
