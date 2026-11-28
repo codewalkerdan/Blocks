@@ -4,7 +4,7 @@ plugins {
 
 ext {
     sio2Version = "1.8.0"
-    jacksonVersion = "2.23.0"
+    jacksonVersion = "3.3.0"
     commonsLang3Version = "3.22.0"
 }
 

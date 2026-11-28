@@ -1,13 +1,14 @@
 package com.rvandoosselaer.blocks.serialize;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
-import com.fasterxml.jackson.dataformat.yaml.YAMLFactory;
+import tools.jackson.core.JacksonException;
+import tools.jackson.databind.MapperFeature;
+import tools.jackson.databind.ObjectMapper;
+import tools.jackson.dataformat.yaml.YAMLMapper;
 import com.rvandoosselaer.blocks.Block;
 import com.rvandoosselaer.blocks.BlockIds;
 import lombok.NonNull;
 import lombok.extern.slf4j.Slf4j;
 
-import java.io.IOException;
 import java.io.InputStream;
 import java.util.Collection;
 import java.util.Collections;
@@ -21,7 +22,9 @@ import java.util.HashSet;
 @Slf4j
 public class BlockFactory {
 
-    private static final ObjectMapper objectMapper = new ObjectMapper(new YAMLFactory());
+    private static final ObjectMapper objectMapper = YAMLMapper.builder()
+            .enable(MapperFeature.USE_GETTERS_AS_SETTERS) // Jackson 2 default; needed to populate final collection fields
+            .build();
 
     public static Collection<Block> create(@NonNull BlockDefinition blockDefinition) {
         Collection<Block> blocks = new HashSet<>();
@@ -59,7 +62,7 @@ public class BlockFactory {
                 log.trace("Loaded {} block definitions from inputstream.", blockDefinitions.size());
             }
             return create(blockDefinitions);
-        } catch (IOException e) {
+        } catch (JacksonException e) {
             log.error("Unable to read inputstream. Error: {}", e.getMessage(), e);
         }
 

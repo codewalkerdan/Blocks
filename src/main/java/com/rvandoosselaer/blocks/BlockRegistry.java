@@ -1,14 +1,15 @@
 package com.rvandoosselaer.blocks;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
-import com.fasterxml.jackson.dataformat.yaml.YAMLFactory;
+import tools.jackson.core.JacksonException;
+import tools.jackson.databind.MapperFeature;
+import tools.jackson.databind.ObjectMapper;
+import tools.jackson.dataformat.yaml.YAMLMapper;
 import com.rvandoosselaer.blocks.serialize.BlockDTO;
 import com.rvandoosselaer.blocks.serialize.BlockDefinition;
 import com.rvandoosselaer.blocks.serialize.BlockFactory;
 import lombok.NonNull;
 import lombok.extern.slf4j.Slf4j;
 
-import java.io.IOException;
 import java.io.InputStream;
 import java.util.Arrays;
 import java.util.Collection;
@@ -27,7 +28,9 @@ import java.util.concurrent.ConcurrentMap;
 public class BlockRegistry {
 
     private final ConcurrentMap<String, Block> registry = new ConcurrentHashMap<>();
-    private final ObjectMapper objectMapper = new ObjectMapper(new YAMLFactory());
+    private final ObjectMapper objectMapper = YAMLMapper.builder()
+            .enable(MapperFeature.USE_GETTERS_AS_SETTERS) // Jackson 2 default; needed to populate final collection fields
+            .build();
 
     /**
      * Will register default blocks
@@ -126,7 +129,7 @@ public class BlockRegistry {
                 log.trace("Loaded {} blocks from inputstream.", blocks.size());
             }
             blocks.forEach(blockDTO -> register(Block.createFrom(blockDTO)));
-        } catch (IOException e) {
+        } catch (JacksonException e) {
             log.error("Unable to read inputstream. Error: {}", e.getMessage(), e);
         }
     }

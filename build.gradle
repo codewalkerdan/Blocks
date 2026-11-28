@@ -23,7 +23,7 @@ ext {
     protobufVersion = "4.36.2"
     guavaVersion = "33.8.0-jre"
     minieVersion = "9.0.3"
-    jacksonVersion = "2.23.0"
+    jacksonVersion = "3.3.0"
 }
 
 repositories {
@@ -46,7 +46,7 @@ dependencies {
     implementation "com.github.ben-manes.caffeine:caffeine:${caffeineVersion}"
     implementation "com.google.protobuf:protobuf-java:${protobufVersion}"
     implementation "com.google.guava:guava:${guavaVersion}"
-    implementation "com.fasterxml.jackson.dataformat:jackson-dataformat-yaml:${jacksonVersion}"
+    implementation "tools.jackson.dataformat:jackson-dataformat-yaml:${jacksonVersion}"
 
     // logging
     implementation "org.slf4j:slf4j-api:${slf4jVersion}"
