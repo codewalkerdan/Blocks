@@ -7,7 +7,7 @@ import com.github.benmanes.caffeine.cache.RemovalListener;
 import com.simsilica.mathd.Vec3i;
 import lombok.NonNull;
 import lombok.extern.slf4j.Slf4j;
-import org.checkerframework.checker.nullness.qual.Nullable;
+import org.jspecify.annotations.Nullable;
 
 import java.util.Optional;
 
@@ -85,7 +85,7 @@ public class ChunkCache implements ChunkResolver {
     private static class ChunkCacheRemovalListener implements RemovalListener<Vec3i, Chunk> {
 
         @Override
-        public void onRemoval(@Nullable Vec3i location, @Nullable Chunk chunk, @org.checkerframework.checker.nullness.qual.NonNull RemovalCause cause) {
+        public void onRemoval(@Nullable Vec3i location, @Nullable Chunk chunk, @org.jspecify.annotations.NonNull RemovalCause cause) {
             if (log.isTraceEnabled()) {
                 log.trace("Chunk[{}] removed from the cache because: {}", location, cause);
             }
